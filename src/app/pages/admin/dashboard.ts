@@ -66,8 +66,7 @@ import { Icon } from '../../shared/icon';
             }
           </div>
           <div class="axis small muted">
-            <span>{{ days()[0].day | date: 'd MMM' : undefined : 'es' }}</span
-            ><span>Hoy</span>
+            <span>{{ days()[0].day | date: 'd MMM' : undefined : 'es' }}</span><span>Hoy</span>
           </div>
         </section>
       } @else {
