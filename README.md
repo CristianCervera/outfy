@@ -35,7 +35,7 @@ npm run build      # producción en dist/outfy/browser
 
 ## Despliegue
 
-- **Render** (recomendado): el `render.yaml` de `outfy-back` despliega esta web como *static site* junto con la API y la base de datos. Los pasos están en el README de `outfy-back`.
+- **Render** (recomendado): el `render.yaml` de `outfy-back` despliega esta web como *static site* junto con la API (base de datos en Neon). Los pasos están en el README de `outfy-back`.
 - **Docker**: `Dockerfile` construye la app y la sirve con nginx, que reenvía `/api` al servicio `api`. El `docker-compose.yml` de `outfy-back` levanta base de datos, API y web juntos.
 
 ## Estructura
