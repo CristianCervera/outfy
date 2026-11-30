@@ -26,7 +26,7 @@ Requisitos: Node 22+ y la API en marcha en `http://localhost:3000` (ver `outfy-b
 
 ```bash
 npm install
-npm start          # http://localhost:4200 (proxy de /api y /uploads a localhost:3000, ver proxy.conf.json)
+npm start          # http://localhost:4200 (proxy de /api a localhost:3000, ver proxy.conf.json)
 npm test           # tests unitarios (Vitest)
 npm run build      # producción en dist/outfy/browser
 ```
@@ -35,7 +35,8 @@ npm run build      # producción en dist/outfy/browser
 
 ## Despliegue
 
-`Dockerfile` construye la app y la sirve con nginx, que reenvía `/api` y `/uploads` al servicio `api`. El `docker-compose.yml` de `outfy-back` levanta base de datos, API y web juntos.
+- **Render** (recomendado): el `render.yaml` de `outfy-back` despliega esta web como *static site* junto con la API y la base de datos. Los pasos están en el README de `outfy-back`.
+- **Docker**: `Dockerfile` construye la app y la sirve con nginx, que reenvía `/api` al servicio `api`. El `docker-compose.yml` de `outfy-back` levanta base de datos, API y web juntos.
 
 ## Estructura
 
