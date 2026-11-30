@@ -13,7 +13,7 @@
   display: none;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(150deg, #2a211c, #4a2a22 60%, #b5543c);
+  background: linear-gradient(150deg, #132a1d, #1f3d2b 55%, #3f6b4f);
   color: #fff;
   padding: 48px;
 }
@@ -25,12 +25,10 @@
   }
 }
 .hero .brand {
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-.hero .brand span {
-  color: #f2a48c;
+  display: flex;
+  height: 44px;
+  --brand: #efe9dc;
+  --brand-dot: #e0795e;
 }
 .hero h2 {
   font-size: 2.4rem;
@@ -64,13 +62,9 @@ form {
   gap: 16px;
 }
 .mobile-brand {
-  font-size: 2.2rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  text-align: center;
-}
-.mobile-brand span {
-  color: var(--accent);
+  height: 46px;
+  display: flex;
+  justify-content: center;
 }
 @media (min-width: 900px) {
   .mobile-brand {
