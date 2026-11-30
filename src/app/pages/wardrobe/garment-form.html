@@ -1,0 +1,337 @@
+<div class="page">
+  <header class="page-head">
+    <div class="row">
+      <a class="btn icon ghost" routerLink="/armario" aria-label="Volver"
+        ><app-icon name="back"
+      /></a>
+      <div>
+        <h1>{{ isEdit() ? 'Editar prenda' : 'Nueva prenda' }}</h1>
+        <p>
+          {{
+            isEdit() ? 'Ajusta los datos de tu prenda' : 'Hazle una foto o súbela desde la galería'
+          }}
+        </p>
+      </div>
+    </div>
+    @if (isEdit()) {
+      <div class="row">
+        <a class="btn ghost" [routerLink]="['/outfits/generar']" [queryParams]="{ include: id() }"
+          ><app-icon name="sparkles" />Outfits con esta prenda</a
+        >
+        <button class="btn danger" (click)="remove()"><app-icon name="trash" />Eliminar</button>
+      </div>
+    }
+  </header>
+
+  <!-- Hidden inputs: "capture" opens the rear camera on phones. -->
+  <input
+    #camera
+    class="sr-only"
+    type="file"
+    accept="image/*"
+    capture="environment"
+    (change)="onFile($event)"
+  />
+  <input #gallery class="sr-only" type="file" accept="image/*" (change)="onFile($event)" />
+
+  @if (!showForm()) {
+    <section class="capture card">
+      <div class="capture-art">
+        <app-garment-art category="tshirt" color="#e7e0d5" />
+      </div>
+      <h2>¿Cómo quieres añadir la prenda?</h2>
+      <p class="muted">
+        Para un mejor resultado, extiéndela sobre un fondo liso (una cama, el suelo o una pared) con
+        buena luz.
+      </p>
+      <div class="capture-actions">
+        <button class="btn primary" (click)="camera.click()">
+          <app-icon name="camera" />Hacer foto
+        </button>
+        <button class="btn dark" (click)="gallery.click()">
+          <app-icon name="image" />Elegir de la galería
+        </button>
+      </div>
+      <button class="btn ghost sm" (click)="skippedPhoto.set(true)">Continuar sin foto</button>
+    </section>
+  } @else if (loading()) {
+    <div class="skeleton" style="height: 420px"></div>
+  } @else {
+    <div class="layout">
+      <!-- Preview column -->
+      <section class="preview">
+        <div class="card drawing" [style.--tint]="colorHex()">
+          <app-garment-art
+            [category]="category()"
+            [color]="colorHex()"
+            [secondary]="secondaryColorHex()"
+            [pattern]="pattern()"
+            [label]="name()"
+          />
+          <div class="drawing-caption">
+            <span class="swatch" [style.background]="colorHex()"></span>
+            <strong>{{ currentColorName() }}</strong>
+            <span class="muted small">{{ colorHex() }}</span>
+          </div>
+        </div>
+
+        <div class="card photo">
+          @if (photoUrl()) {
+            <div class="photo-frame" [class.picking]="pickTarget()">
+              <canvas #canvas (click)="pickFromPhoto($event)"></canvas>
+              @if (uploading()) {
+                <div class="overlay"><span class="spinner"></span>Analizando colores…</div>
+              }
+            </div>
+            @if (pickTarget()) {
+              <p class="hint">
+                <app-icon name="pipette" />Toca la foto para elegir el color
+                {{ pickTarget() === 'primary' ? 'principal' : 'secundario' }}
+              </p>
+            }
+            <div class="row">
+              <button class="btn sm ghost" (click)="camera.click()">
+                <app-icon name="camera" />Repetir
+              </button>
+              <button class="btn sm ghost" (click)="gallery.click()">
+                <app-icon name="image" />Cambiar
+              </button>
+              <span class="spacer"></span>
+              <button class="btn sm ghost" (click)="removePhoto()">
+                <app-icon name="trash" />Quitar foto
+              </button>
+            </div>
+          } @else {
+            <p class="muted small">Sin foto. Puedes añadir una cuando quieras:</p>
+            <div class="row">
+              <button class="btn sm primary" (click)="camera.click()">
+                <app-icon name="camera" />Hacer foto
+              </button>
+              <button class="btn sm ghost" (click)="gallery.click()">
+                <app-icon name="image" />Galería
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Form column -->
+      <section class="form card">
+        <div class="section">
+          <h3>Colores</h3>
+          @if (palette().length > 1) {
+            <p class="muted small">
+              Detectados en la foto. Toca uno para usarlo como color principal:
+            </p>
+            <div class="palette">
+              @for (hex of palette(); track hex) {
+                <button
+                  class="pal"
+                  [class.on]="hex === colorHex()"
+                  [style.background]="hex"
+                  [title]="hex"
+                  (click)="colorHex.set(hex)"
+                ></button>
+              }
+            </div>
+          }
+          <div class="colors">
+            <label class="color-field">
+              <input type="color" [ngModel]="colorHex()" (ngModelChange)="colorHex.set($event)" />
+              <span
+                ><strong>Principal</strong><small>{{ currentColorName() }}</small></span
+              >
+            </label>
+            @if (photoUrl()) {
+              <button
+                class="btn sm ghost"
+                [class.on]="pickTarget() === 'primary'"
+                (click)="pickTarget.set(pickTarget() === 'primary' ? null : 'primary')"
+              >
+                <app-icon name="pipette" />De la foto
+              </button>
+            }
+          </div>
+          <div class="colors">
+            @if (secondaryColorHex()) {
+              <label class="color-field">
+                <input
+                  type="color"
+                  [ngModel]="secondaryColorHex()"
+                  (ngModelChange)="secondaryColorHex.set($event)"
+                />
+                <span><strong>Secundario</strong><small>Para rayas, cuadros…</small></span>
+              </label>
+              @if (photoUrl()) {
+                <button
+                  class="btn sm ghost"
+                  (click)="pickTarget.set(pickTarget() === 'secondary' ? null : 'secondary')"
+                >
+                  <app-icon name="pipette" />De la foto
+                </button>
+              }
+              <button class="btn sm ghost" (click)="secondaryColorHex.set(null)">
+                <app-icon name="x" />
+              </button>
+            } @else {
+              <button class="btn sm ghost" (click)="secondaryColorHex.set('#ffffff')">
+                <app-icon name="plus" />Añadir color secundario
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Tipo de prenda</h3>
+          @for (group of groups(); track group.slot) {
+            <p class="label">{{ group.label }}</p>
+            <div class="categories">
+              @for (c of group.items; track c.code) {
+                <button
+                  class="cat"
+                  [class.on]="c.code === category()"
+                  (click)="selectCategory(c)"
+                  [title]="c.label"
+                >
+                  <app-garment-art
+                    [category]="c.code"
+                    [color]="colorHex()"
+                    [secondary]="secondaryColorHex()"
+                  />
+                  <span>{{ c.label }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="section">
+          <h3>Estampado</h3>
+          <div class="chips">
+            @for (p of catalog.catalog()?.patterns ?? []; track p) {
+              <button class="chip" [class.on]="pattern() === p" (click)="pattern.set(p)">
+                {{ labels.pattern[p] }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="section">
+          <label class="field">
+            <span>Nombre</span>
+            <input
+              class="input"
+              [ngModel]="name()"
+              (ngModelChange)="onName($event)"
+              maxlength="120"
+            />
+          </label>
+        </div>
+
+        <div class="section">
+          <h3>Estilos</h3>
+          <p class="muted small">¿Con qué estilos la combinarías?</p>
+          <div class="chips">
+            @for (s of catalog.catalog()?.styles ?? []; track s) {
+              <button class="chip" [class.on]="styles().includes(s)" (click)="toggle('styles', s)">
+                {{ labels.style[s] }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>Temporadas</h3>
+          <div class="chips">
+            @for (s of catalog.catalog()?.seasons ?? []; track s) {
+              <button
+                class="chip"
+                [class.on]="seasons().includes(s)"
+                (click)="toggle('seasons', s)"
+              >
+                {{ labels.season[s] }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="section sliders">
+          <label class="field">
+            <span
+              >Abrigo: <b>{{ labels.warmth[warmth()] }}</b></span
+            >
+            <input
+              type="range"
+              min="0"
+              max="5"
+              step="1"
+              [ngModel]="warmth()"
+              (ngModelChange)="warmth.set(+$event)"
+            />
+          </label>
+          <label class="field">
+            <span
+              >Formalidad: <b>{{ labels.formality[formality()] }}</b></span
+            >
+            <input
+              type="range"
+              min="1"
+              max="5"
+              step="1"
+              [ngModel]="formality()"
+              (ngModelChange)="formality.set(+$event)"
+            />
+          </label>
+          <label class="check">
+            <input
+              type="checkbox"
+              [ngModel]="waterproof()"
+              (ngModelChange)="waterproof.set($event)"
+            />
+            Impermeable / apta para lluvia
+          </label>
+        </div>
+
+        <div class="section form-grid">
+          <label class="field">
+            <span>Marca (opcional)</span>
+            <input
+              class="input"
+              [ngModel]="brand()"
+              (ngModelChange)="brand.set($event)"
+              maxlength="80"
+            />
+          </label>
+          <label class="field">
+            <span>Notas (opcional)</span>
+            <input
+              class="input"
+              [ngModel]="notes()"
+              (ngModelChange)="notes.set($event)"
+              maxlength="500"
+              placeholder="Talla, tejido, dónde la compraste…"
+            />
+          </label>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" [ngModel]="favorite()" (ngModelChange)="favorite.set($event)" />
+          Marcar como favorita
+        </label>
+
+        <div class="actions">
+          @if (!isEdit()) {
+            <button class="btn ghost" (click)="save(true)" [disabled]="saving() || uploading()">
+              Guardar y otra
+            </button>
+          }
+          <button class="btn primary" (click)="save()" [disabled]="saving() || uploading()">
+            <app-icon name="check" />{{
+              saving() ? 'Guardando…' : isEdit() ? 'Guardar cambios' : 'Guardar prenda'
+            }}
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+</div>

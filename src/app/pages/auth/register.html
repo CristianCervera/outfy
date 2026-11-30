@@ -1,0 +1,63 @@
+<section class="hero">
+  <div class="brand">out<span>fy</span></div>
+  <div>
+    <div class="art">
+      <app-garment-art category="coat" color="#b98a4f" />
+      <app-garment-art category="sweater" color="#6d1a2a" />
+      <app-garment-art category="jeans" color="#4a6b8f" pattern="denim" />
+      <app-garment-art category="shirt" color="#f7f7f5" pattern="striped" secondary="#1b2a4a" />
+      <app-garment-art category="dress" color="#e9c2c0" pattern="floral" secondary="#ffffff" />
+      <app-garment-art category="boots" color="#3f2a1d" />
+    </div>
+    <h2>Tu armario, en tu bolsillo.</h2>
+    <p>
+      Fotografía tu ropa, deja que Outfy reconozca sus colores y recibe outfits pensados para tu
+      estilo, el tiempo y las tendencias.
+    </p>
+  </div>
+  <small>Outfy · armario digital</small>
+</section>
+
+<section class="panel">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="mobile-brand">out<span>fy</span></div>
+    <div>
+      <h1>Crea tu armario</h1>
+      <p class="muted">Empieza a registrar tus prendas en un minuto.</p>
+    </div>
+    <label class="field">
+      <span>Nombre</span>
+      <input class="input" formControlName="name" autocomplete="name" placeholder="Tu nombre" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small class="error-text">Escribe tu nombre (mínimo 2 letras)</small>
+      }
+    </label>
+    <label class="field">
+      <span>Email</span>
+      <input
+        class="input"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        placeholder="tu@email.com"
+      />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small class="error-text">Introduce un email válido</small>
+      }
+    </label>
+    <label class="field">
+      <span>Contraseña</span>
+      <input class="input" type="password" formControlName="password" autocomplete="new-password" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <small class="error-text">Mínimo 8 caracteres</small>
+      }
+    </label>
+    @if (error()) {
+      <p class="error-text">{{ error() }}</p>
+    }
+    <button class="btn primary block" type="submit" [disabled]="loading()">
+      {{ loading() ? 'Creando…' : 'Crear cuenta' }}
+    </button>
+    <p class="switch">¿Ya tienes cuenta? <a routerLink="/login">Entra</a></p>
+  </form>
+</section>
