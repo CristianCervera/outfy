@@ -4,10 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/auth.interceptor';
 import { AuthService } from '../../core/auth.service';
 import { GarmentArt } from '../../shared/garment-art';
+import { Logo } from '../../shared/logo';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, GarmentArt],
+  imports: [ReactiveFormsModule, RouterLink, GarmentArt, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
   styleUrl: './auth.scss',

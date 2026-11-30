@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { AuthService } from '../core/auth.service';
 import { Icon } from '../shared/icon';
+import { Logo } from '../shared/logo';
 
 interface NavItem {
   path: string;
@@ -29,11 +30,11 @@ const ADMIN_NAV: NavItem[] = [
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <aside class="sidebar">
-      <a class="brand" routerLink="/">out<span>fy</span></a>
+      <a class="brand" routerLink="/" aria-label="Outfy, inicio"><app-logo /></a>
       <nav>
         <p class="section">Mi armario</p>
         @for (item of userNav; track item.path) {
@@ -71,7 +72,7 @@ const ADMIN_NAV: NavItem[] = [
     </aside>
 
     <header class="topbar">
-      <a class="brand" routerLink="/">out<span>fy</span></a>
+      <a class="brand" routerLink="/" aria-label="Outfy, inicio"><app-logo /></a>
       <span class="spacer"></span>
       @if (auth.isAdmin() && !inAdmin()) {
         <a class="btn sm ghost" routerLink="/admin"><app-icon name="shield" />Admin</a>
@@ -101,14 +102,8 @@ const ADMIN_NAV: NavItem[] = [
       min-height: 100dvh;
     }
     .brand {
-      font-weight: 800;
-      font-size: 1.5rem;
-      letter-spacing: -0.04em;
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .brand span {
-      color: var(--accent);
+      display: inline-flex;
+      height: 30px;
     }
 
     .sidebar {
@@ -181,7 +176,7 @@ const ADMIN_NAV: NavItem[] = [
       }
       .sidebar .brand {
         padding: 0 10px;
-        font-size: 1.8rem;
+        height: 38px;
       }
       nav {
         display: grid;
