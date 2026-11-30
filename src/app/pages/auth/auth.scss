@@ -1,0 +1,91 @@
+:host {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: 1fr;
+  background: var(--bg);
+}
+@media (min-width: 900px) {
+  :host {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+.hero {
+  display: none;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(150deg, #2a211c, #4a2a22 60%, #b5543c);
+  color: #fff;
+  padding: 48px;
+}
+@media (min-width: 900px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}
+.hero .brand {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.hero .brand span {
+  color: #f2a48c;
+}
+.hero h2 {
+  font-size: 2.4rem;
+  line-height: 1.1;
+  max-width: 12ch;
+}
+.hero p {
+  opacity: 0.8;
+  max-width: 38ch;
+  margin-top: 12px;
+}
+.art {
+  display: grid;
+  grid-template-columns: repeat(3, 110px);
+  gap: 14px;
+  margin: 24px 0;
+}
+.art app-garment-art {
+  background: rgb(255 255 255 / 0.08);
+  border-radius: 18px;
+  padding: 14px;
+}
+.panel {
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+form {
+  width: min(100%, 400px);
+  display: grid;
+  gap: 16px;
+}
+.mobile-brand {
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-align: center;
+}
+.mobile-brand span {
+  color: var(--accent);
+}
+@media (min-width: 900px) {
+  .mobile-brand {
+    display: none;
+  }
+}
+.switch {
+  text-align: center;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.notice {
+  background: var(--warn-soft);
+  color: var(--warn);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+}

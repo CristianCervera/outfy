@@ -1,0 +1,116 @@
+<div class="page">
+  <header class="page-head">
+    <div class="row">
+      <a class="btn icon ghost" routerLink="/outfits" aria-label="Volver"
+        ><app-icon name="back"
+      /></a>
+      <div>
+        <h1>{{ isEdit() ? 'Editar outfit' : 'Crear outfit' }}</h1>
+        <p>Toca las prendas de tu armario para combinarlas.</p>
+      </div>
+    </div>
+    @if (isEdit()) {
+      <button class="btn danger" (click)="remove()"><app-icon name="trash" />Eliminar</button>
+    }
+  </header>
+
+  <div class="layout">
+    <section class="preview card">
+      <div class="board"><app-outfit-board [garments]="selected()" /></div>
+      @if (!selected().length) {
+        <p class="muted center">Aún no has elegido ninguna prenda.</p>
+      }
+      @if (evaluation(); as e) {
+        <div class="eval">
+          <div class="row">
+            <strong>Valoración</strong><span class="spacer"></span><app-score [value]="e.score" />
+          </div>
+          @for (r of e.reasons; track r) {
+            <p class="small"><app-icon name="check" />{{ r }}</p>
+          }
+        </div>
+      }
+      <label class="field">
+        <span>Nombre</span>
+        <input
+          class="input"
+          [ngModel]="name()"
+          (ngModelChange)="name.set($event)"
+          placeholder="Ej. Cena del viernes"
+          maxlength="120"
+        />
+      </label>
+      <div class="form-grid">
+        <label class="field">
+          <span>Estilo</span>
+          <select class="input" [ngModel]="style()" (ngModelChange)="style.set($event || null)">
+            <option [ngValue]="null">Sin estilo</option>
+            @for (s of catalog.catalog()?.styles ?? []; track s) {
+              <option [ngValue]="s">{{ styleLabels[s] }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Ocasión</span>
+          <input
+            class="input"
+            [ngModel]="occasion()"
+            (ngModelChange)="occasion.set($event)"
+            placeholder="Trabajo, boda, cita…"
+            maxlength="120"
+          />
+        </label>
+      </div>
+      <label class="field">
+        <span>Notas</span>
+        <textarea
+          class="input"
+          rows="2"
+          [ngModel]="notes()"
+          (ngModelChange)="notes.set($event)"
+          maxlength="500"
+        ></textarea>
+      </label>
+      <button class="btn primary" (click)="save()" [disabled]="saving()">
+        <app-icon name="save" />{{ saving() ? 'Guardando…' : 'Guardar outfit' }}
+      </button>
+    </section>
+
+    <section class="wardrobe">
+      <div class="chips">
+        <button class="chip" [class.on]="!slotFilter()" (click)="slotFilter.set(null)">Todo</button>
+        @for (s of allSlots(); track s[0]) {
+          <button class="chip" [class.on]="slotFilter() === s[0]" (click)="slotFilter.set(s[0])">
+            {{ s[1] }}
+          </button>
+        }
+      </div>
+      @for (group of groups(); track group.slot) {
+        <div class="group">
+          <h3>{{ group.label }}</h3>
+          <div class="items">
+            @for (g of group.items; track g.id) {
+              <button
+                class="item"
+                [class.on]="selectedIds().includes(g.id)"
+                (click)="toggle(g)"
+                [title]="g.name"
+              >
+                <app-garment-visual [garment]="g" />
+                <span>{{ g.name }}</span>
+                @if (selectedIds().includes(g.id)) {
+                  <span class="tick"><app-icon name="check" /></span>
+                }
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="card empty">
+          <p>Tu armario está vacío.</p>
+          <a class="btn primary" routerLink="/armario/nueva">Añadir prendas</a>
+        </div>
+      }
+    </section>
+  </div>
+</div>

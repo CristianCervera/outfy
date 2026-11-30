@@ -1,0 +1,170 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Generar outfits</h1>
+      <p>Elige un estilo y Outfy combinará las prendas de tu armario.</p>
+    </div>
+  </header>
+
+  <section class="stack">
+    <h2>1. ¿Qué estilo te apetece?</h2>
+    <div class="styles">
+      <button class="style" [class.on]="style() === null" (click)="style.set(null)">
+        <span class="style-art any"><app-icon name="sparkles" /></span>
+        <strong>Sorpréndeme</strong>
+        <small>Según tus gustos</small>
+      </button>
+      @for (s of catalog.catalog()?.styles ?? []; track s) {
+        <button class="style" [class.on]="style() === s" (click)="style.set(s)">
+          <span class="style-art"
+            ><app-garment-art [category]="styleIcons[s][0]" [color]="styleIcons[s][1]"
+          /></span>
+          <strong>{{ styleLabels[s] }}</strong>
+          <small>{{ styleDescriptions[s] }}</small>
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="stack">
+    <h2>2. ¿Para qué tiempo?</h2>
+    <div class="chips">
+      <button class="chip" [class.on]="weatherMode() === 'auto'" (click)="weatherMode.set('auto')">
+        <app-icon name="pin" />El de hoy{{ hasLocation() ? '' : ' (según temporada)' }}
+      </button>
+      <button
+        class="chip"
+        [class.on]="weatherMode() === 'manual'"
+        (click)="weatherMode.set('manual')"
+      >
+        <app-icon name="thermometer" />Elegir temperatura
+      </button>
+      <button class="chip" [class.on]="weatherMode() === 'none'" (click)="weatherMode.set('none')">
+        Da igual
+      </button>
+    </div>
+    @if (weatherMode() === 'manual') {
+      <div class="card flat manual">
+        <label class="field">
+          <span
+            >Temperatura: <b>{{ temperature() }} °C</b></span
+          >
+          <input
+            type="range"
+            min="-10"
+            max="40"
+            [ngModel]="temperature()"
+            (ngModelChange)="temperature.set(+$event)"
+          />
+        </label>
+        <label class="row"
+          ><input type="checkbox" [ngModel]="rainy()" (ngModelChange)="rainy.set($event)" />Va a
+          llover</label
+        >
+      </div>
+    }
+  </section>
+
+  <section class="stack">
+    <div class="row">
+      <h2>3. ¿Alguna prenda que quieras llevar sí o sí?</h2>
+      <span class="muted small">(opcional)</span>
+    </div>
+    <div class="row">
+      @for (g of included(); track g.id) {
+        <button class="picked" (click)="toggleInclude(g.id)" title="Quitar">
+          <app-garment-visual [garment]="g" />
+          <span>{{ g.name }}</span><app-icon name="x" />
+        </button>
+      }
+      <button class="btn sm ghost" (click)="showPicker.set(!showPicker())">
+        <app-icon name="plus" />{{ showPicker() ? 'Cerrar' : 'Elegir prendas' }}
+      </button>
+    </div>
+    @if (showPicker()) {
+      <div class="picker card flat">
+        @for (g of wardrobe(); track g.id) {
+          <button
+            class="pick"
+            [class.on]="includeIds().includes(g.id)"
+            (click)="toggleInclude(g.id)"
+            [title]="g.name"
+          >
+            <app-garment-visual [garment]="g" />
+          </button>
+        } @empty {
+          <p class="muted">Tu armario está vacío.</p>
+        }
+      </div>
+    }
+  </section>
+
+  <button class="btn primary big" (click)="generate()" [disabled]="loading()">
+    <app-icon name="sparkles" />{{ loading() ? 'Combinando tu ropa…' : 'Generar outfits' }}
+  </button>
+
+  @if (result(); as r) {
+    <section id="results" class="stack">
+      <div class="row">
+        <h2>Propuestas</h2>
+        <span class="spacer"></span>
+        @if (r.context.temperature !== null) {
+          <span class="badge"
+            >{{ r.context.temperature | number: '1.0-0' }} °C{{
+              r.context.rainy ? ' · lluvia' : ''
+            }}</span
+          >
+        }
+        <span class="badge">{{ r.context.seasonLabel }}</span>
+        <button class="btn sm ghost" (click)="generate()"><app-icon name="refresh" />Otras</button>
+      </div>
+      @if (r.context.weatherError && weatherMode() === 'auto') {
+        <p class="small muted">
+          {{ r.context.weatherError }}: hemos usado la temporada como referencia.
+        </p>
+      }
+      @if (!r.suggestions.length) {
+        <div class="card empty">
+          <app-icon name="hanger" />
+          <h3>Necesitas más prendas para generar outfits</h3>
+          @for (m of r.missing; track m) {
+            <p>{{ m }}</p>
+          }
+          <a class="btn primary" routerLink="/armario/nueva">Añadir prendas</a>
+        </div>
+      } @else {
+        @if (r.missing.length) {
+          <p class="notice small">{{ r.missing.join(' · ') }}</p>
+        }
+        <div class="results">
+          @for (s of r.suggestions; track $index) {
+            <article class="result card">
+              <div class="board"><app-outfit-board [garments]="s.garments" /></div>
+              <div class="row">
+                <h3>{{ s.name }}</h3>
+                <span class="spacer"></span>
+                <app-score [value]="s.score" />
+              </div>
+              <ul class="reasons">
+                @for (reason of s.reasons; track reason) {
+                  <li><app-icon name="check" />{{ reason }}</li>
+                }
+              </ul>
+              <div class="row">
+                <span class="small muted">{{ s.garments.length }} prendas</span>
+                <span class="spacer"></span>
+                @if (savedIdx().has($index)) {
+                  <span class="badge ok">Guardado</span>
+                } @else {
+                  <button class="btn sm primary" (click)="save(s, $index)">
+                    <app-icon name="save" />Guardar
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

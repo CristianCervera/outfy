@@ -1,0 +1,97 @@
+.layout {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 380px 1fr;
+  }
+  .preview {
+    position: sticky;
+    top: 24px;
+  }
+}
+.preview {
+  display: grid;
+  gap: 14px;
+}
+.board {
+  height: 300px;
+}
+.board app-outfit-board {
+  height: 100%;
+  display: block;
+}
+.center {
+  text-align: center;
+}
+.eval {
+  display: grid;
+  gap: 6px;
+  background: var(--surface-2);
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+}
+.eval p {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.eval app-icon {
+  color: var(--ok);
+  margin-top: 2px;
+}
+.wardrobe {
+  display: grid;
+  gap: 18px;
+}
+.group {
+  display: grid;
+  gap: 10px;
+}
+.items {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+.item {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 6px 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+}
+.item span:not(.tick) {
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.item.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.tick {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+}
+.tick app-icon {
+  width: 14px;
+  height: 14px;
+}
