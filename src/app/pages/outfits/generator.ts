@@ -13,7 +13,8 @@ import { RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/auth.interceptor';
 import { AuthService } from '../../core/auth.service';
 import { CatalogService, GarmentsApi, OutfitsApi } from '../../core/data.service';
-import { STYLE_DESCRIPTIONS, STYLE_LABELS } from '../../core/labels';
+import { styleDescription, styleLabel } from '../../core/labels';
+import { t, TranslatePipe } from '../../core/i18n/i18n';
 import { Garment, GenerateResult, Suggestion } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { GarmentArt } from '../../shared/garment-art';
@@ -47,6 +48,7 @@ type WeatherMode = 'auto' | 'manual' | 'none';
     ScoreBadge,
     GarmentVisual,
     GarmentArt,
+    TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './generator.html',
@@ -58,8 +60,8 @@ export class GeneratorPage {
   private readonly toast = inject(ToastService);
   protected readonly auth = inject(AuthService);
   protected readonly catalog = inject(CatalogService);
-  protected readonly styleLabels = STYLE_LABELS;
-  protected readonly styleDescriptions = STYLE_DESCRIPTIONS;
+  protected readonly styleLabel = styleLabel;
+  protected readonly styleDescription = styleDescription;
   protected readonly styleIcons = STYLE_ICONS;
 
   /** Query param ?include=<garmentId> to build outfits around a garment. */
@@ -118,7 +120,7 @@ export class GeneratorPage {
         50,
       );
     } catch (e) {
-      this.toast.error(errorMessage(e, 'No se han podido generar outfits'));
+      this.toast.error(errorMessage(e, t('generator.failed')));
     } finally {
       this.loading.set(false);
     }
@@ -137,7 +139,7 @@ export class GeneratorPage {
           : null,
       });
       this.savedIdx.update((set) => new Set(set).add(index));
-      this.toast.success('Outfit guardado');
+      this.toast.success(t('generator.savedToast'));
     } catch (e) {
       this.toast.error(errorMessage(e));
     }

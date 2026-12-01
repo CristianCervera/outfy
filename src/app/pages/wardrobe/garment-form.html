@@ -1,24 +1,24 @@
 <div class="page">
   <header class="page-head">
     <div class="row">
-      <a class="btn icon ghost" routerLink="/armario" aria-label="Volver"
+      <a class="btn icon ghost" routerLink="/armario" [attr.aria-label]="'common.back' | t"
         ><app-icon name="back"
       /></a>
       <div>
-        <h1>{{ isEdit() ? 'Editar prenda' : 'Nueva prenda' }}</h1>
+        <h1>{{ (isEdit() ? 'garmentForm.editTitle' : 'garmentForm.newTitle') | t }}</h1>
         <p>
-          {{
-            isEdit() ? 'Ajusta los datos de tu prenda' : 'Hazle una foto o súbela desde la galería'
-          }}
+          {{ (isEdit() ? 'garmentForm.editSubtitle' : 'garmentForm.newSubtitle') | t }}
         </p>
       </div>
     </div>
     @if (isEdit()) {
       <div class="row">
         <a class="btn ghost" [routerLink]="['/outfits/generar']" [queryParams]="{ include: id() }"
-          ><app-icon name="sparkles" />Outfits con esta prenda</a
+          ><app-icon name="sparkles" />{{ 'garmentForm.outfitsWith' | t }}</a
         >
-        <button class="btn danger" (click)="remove()"><app-icon name="trash" />Eliminar</button>
+        <button class="btn danger" (click)="remove()">
+          <app-icon name="trash" />{{ 'common.delete' | t }}
+        </button>
       </div>
     }
   </header>
@@ -39,20 +39,21 @@
       <div class="capture-art">
         <app-garment-art category="tshirt" color="#e7e0d5" />
       </div>
-      <h2>¿Cómo quieres añadir la prenda?</h2>
+      <h2>{{ 'garmentForm.howTitle' | t }}</h2>
       <p class="muted">
-        Para un mejor resultado, extiéndela sobre un fondo liso (una cama, el suelo o una pared) con
-        buena luz.
+        {{ 'garmentForm.howTip' | t }}
       </p>
       <div class="capture-actions">
         <button class="btn primary" (click)="camera.click()">
-          <app-icon name="camera" />Hacer foto
+          <app-icon name="camera" />{{ 'garmentForm.takePhoto' | t }}
         </button>
         <button class="btn dark" (click)="gallery.click()">
-          <app-icon name="image" />Elegir de la galería
+          <app-icon name="image" />{{ 'garmentForm.fromGallery' | t }}
         </button>
       </div>
-      <button class="btn ghost sm" (click)="skippedPhoto.set(true)">Continuar sin foto</button>
+      <button class="btn ghost sm" (click)="skippedPhoto.set(true)">
+        {{ 'garmentForm.skipPhoto' | t }}
+      </button>
     </section>
   } @else if (loading()) {
     <div class="skeleton" style="height: 420px"></div>
@@ -80,35 +81,41 @@
             <div class="photo-frame" [class.picking]="pickTarget()">
               <canvas #canvas (click)="pickFromPhoto($event)"></canvas>
               @if (uploading()) {
-                <div class="overlay"><span class="spinner"></span>Analizando colores…</div>
+                <div class="overlay">
+                  <span class="spinner"></span>{{ 'garmentForm.analyzing' | t }}
+                </div>
               }
             </div>
             @if (pickTarget()) {
               <p class="hint">
-                <app-icon name="pipette" />Toca la foto para elegir el color
-                {{ pickTarget() === 'primary' ? 'principal' : 'secundario' }}
+                <app-icon name="pipette" />{{
+                  (pickTarget() === 'primary'
+                    ? 'garmentForm.pickPrimary'
+                    : 'garmentForm.pickSecondary'
+                  ) | t
+                }}
               </p>
             }
             <div class="row">
               <button class="btn sm ghost" (click)="camera.click()">
-                <app-icon name="camera" />Repetir
+                <app-icon name="camera" />{{ 'garmentForm.retake' | t }}
               </button>
               <button class="btn sm ghost" (click)="gallery.click()">
-                <app-icon name="image" />Cambiar
+                <app-icon name="image" />{{ 'garmentForm.change' | t }}
               </button>
               <span class="spacer"></span>
               <button class="btn sm ghost" (click)="removePhoto()">
-                <app-icon name="trash" />Quitar foto
+                <app-icon name="trash" />{{ 'garmentForm.removePhoto' | t }}
               </button>
             </div>
           } @else {
-            <p class="muted small">Sin foto. Puedes añadir una cuando quieras:</p>
+            <p class="muted small">{{ 'garmentForm.noPhoto' | t }}</p>
             <div class="row">
               <button class="btn sm primary" (click)="camera.click()">
-                <app-icon name="camera" />Hacer foto
+                <app-icon name="camera" />{{ 'garmentForm.takePhoto' | t }}
               </button>
               <button class="btn sm ghost" (click)="gallery.click()">
-                <app-icon name="image" />Galería
+                <app-icon name="image" />{{ 'garmentForm.gallery' | t }}
               </button>
             </div>
           }
@@ -118,10 +125,10 @@
       <!-- Form column -->
       <section class="form card">
         <div class="section">
-          <h3>Colores</h3>
+          <h3>{{ 'garmentForm.colors' | t }}</h3>
           @if (palette().length > 1) {
             <p class="muted small">
-              Detectados en la foto. Toca uno para usarlo como color principal:
+              {{ 'garmentForm.detected' | t }}
             </p>
             <div class="palette">
               @for (hex of palette(); track hex) {
@@ -139,7 +146,8 @@
             <label class="color-field">
               <input type="color" [ngModel]="colorHex()" (ngModelChange)="colorHex.set($event)" />
               <span
-                ><strong>Principal</strong><small>{{ currentColorName() }}</small></span
+                ><strong>{{ 'garmentForm.primary' | t }}</strong
+                ><small>{{ currentColorName() }}</small></span
               >
             </label>
             @if (photoUrl()) {
@@ -160,7 +168,10 @@
                   [ngModel]="secondaryColorHex()"
                   (ngModelChange)="secondaryColorHex.set($event)"
                 />
-                <span><strong>Secundario</strong><small>Para rayas, cuadros…</small></span>
+                <span
+                  ><strong>{{ 'garmentForm.secondary' | t }}</strong
+                  ><small>{{ 'garmentForm.secondaryHint' | t }}</small></span
+                >
               </label>
               @if (photoUrl()) {
                 <button
@@ -175,14 +186,14 @@
               </button>
             } @else {
               <button class="btn sm ghost" (click)="secondaryColorHex.set('#ffffff')">
-                <app-icon name="plus" />Añadir color secundario
+                <app-icon name="plus" />{{ 'garmentForm.addSecondary' | t }}
               </button>
             }
           </div>
         </div>
 
         <div class="section">
-          <h3>Tipo de prenda</h3>
+          <h3>{{ 'garmentForm.type' | t }}</h3>
           @for (group of groups(); track group.slot) {
             <p class="label">{{ group.label }}</p>
             <div class="categories">
@@ -206,11 +217,11 @@
         </div>
 
         <div class="section">
-          <h3>Estampado</h3>
+          <h3>{{ 'garmentForm.pattern' | t }}</h3>
           <div class="chips">
             @for (p of catalog.catalog()?.patterns ?? []; track p) {
               <button class="chip" [class.on]="pattern() === p" (click)="pattern.set(p)">
-                {{ labels.pattern[p] }}
+                {{ patternLabel(p) }}
               </button>
             }
           </div>
@@ -218,7 +229,7 @@
 
         <div class="section">
           <label class="field">
-            <span>Nombre</span>
+            <span>{{ 'garmentForm.name' | t }}</span>
             <input
               class="input"
               [ngModel]="name()"
@@ -229,19 +240,19 @@
         </div>
 
         <div class="section">
-          <h3>Estilos</h3>
-          <p class="muted small">¿Con qué estilos la combinarías?</p>
+          <h3>{{ 'garmentForm.styles' | t }}</h3>
+          <p class="muted small">{{ 'garmentForm.stylesHint' | t }}</p>
           <div class="chips">
             @for (s of catalog.catalog()?.styles ?? []; track s) {
               <button class="chip" [class.on]="styles().includes(s)" (click)="toggle('styles', s)">
-                {{ labels.style[s] }}
+                {{ styleLabel(s) }}
               </button>
             }
           </div>
         </div>
 
         <div class="section">
-          <h3>Temporadas</h3>
+          <h3>{{ 'garmentForm.seasons' | t }}</h3>
           <div class="chips">
             @for (s of catalog.catalog()?.seasons ?? []; track s) {
               <button
@@ -249,7 +260,7 @@
                 [class.on]="seasons().includes(s)"
                 (click)="toggle('seasons', s)"
               >
-                {{ labels.season[s] }}
+                {{ seasonLabel(s) }}
               </button>
             }
           </div>
@@ -258,7 +269,7 @@
         <div class="section sliders">
           <label class="field">
             <span
-              >Abrigo: <b>{{ labels.warmth[warmth()] }}</b></span
+              >{{ 'garmentForm.warmth' | t }} <b>{{ warmthLabel(warmth()) }}</b></span
             >
             <input
               type="range"
@@ -271,7 +282,7 @@
           </label>
           <label class="field">
             <span
-              >Formalidad: <b>{{ labels.formality[formality()] }}</b></span
+              >{{ 'garmentForm.formality' | t }} <b>{{ formalityLabel(formality()) }}</b></span
             >
             <input
               type="range"
@@ -288,13 +299,13 @@
               [ngModel]="waterproof()"
               (ngModelChange)="waterproof.set($event)"
             />
-            Impermeable / apta para lluvia
+            {{ 'garmentForm.waterproof' | t }}
           </label>
         </div>
 
         <div class="section form-grid">
           <label class="field">
-            <span>Marca (opcional)</span>
+            <span>{{ 'garmentForm.brand' | t }}</span>
             <input
               class="input"
               [ngModel]="brand()"
@@ -303,31 +314,36 @@
             />
           </label>
           <label class="field">
-            <span>Notas (opcional)</span>
+            <span>{{ 'garmentForm.notes' | t }}</span>
             <input
               class="input"
               [ngModel]="notes()"
               (ngModelChange)="notes.set($event)"
               maxlength="500"
-              placeholder="Talla, tejido, dónde la compraste…"
+              [placeholder]="'garmentForm.notesPlaceholder' | t"
             />
           </label>
         </div>
 
         <label class="check">
           <input type="checkbox" [ngModel]="favorite()" (ngModelChange)="favorite.set($event)" />
-          Marcar como favorita
+          {{ 'garmentForm.markFavorite' | t }}
         </label>
 
         <div class="actions">
           @if (!isEdit()) {
             <button class="btn ghost" (click)="save(true)" [disabled]="saving() || uploading()">
-              Guardar y otra
+              {{ 'garmentForm.saveAnother' | t }}
             </button>
           }
           <button class="btn primary" (click)="save()" [disabled]="saving() || uploading()">
             <app-icon name="check" />{{
-              saving() ? 'Guardando…' : isEdit() ? 'Guardar cambios' : 'Guardar prenda'
+              (saving()
+                ? 'common.saving'
+                : isEdit()
+                  ? 'garmentForm.saveChanges'
+                  : 'garmentForm.saveGarment'
+              ) | t
             }}
           </button>
         </div>

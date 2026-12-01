@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslatePipe } from '../core/i18n/i18n';
 
 @Component({
   selector: 'app-score',
+  imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span class="score" [class]="level()" [title]="'Puntuación ' + rounded() + '/100'"
+  template: `<span class="score" [class]="level()" [title]="'common.score' | t: { n: rounded() }"
     >{{ rounded() }}<small>/100</small></span
   >`,
   styles: `

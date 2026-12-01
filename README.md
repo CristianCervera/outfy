@@ -20,6 +20,23 @@ Este repositorio es el **frontend en Angular 22** (standalone components, signal
 - **Actividad**: registro completo filtrable por acción o usuario.
 - **Tendencias**: colores, estilos y prendas que están de moda, usados por el recomendador.
 
+## Idiomas
+
+La app está en **español e inglés**. La primera vez usa el idioma del navegador, y se puede cambiar con el selector ES/EN del perfil o de la pantalla de entrada (la elección se guarda en el dispositivo).
+
+- Textos en `src/app/core/i18n/es.ts` y `en.ts`: el inglés está tipado contra el español, así que si falta una clave no compila. Hay un test que también lo comprueba.
+- En las plantillas: `{{ 'today.title' | t }}` o `{{ 'wardrobe.count' | t: { n: 3 } }}`. En código: `t('clave', { ... })`.
+- La app envía `Accept-Language` a la API, que devuelve en ese idioma los errores, motivos de los outfits, consejos, tipos de prenda, el tiempo y las tendencias.
+
+## App instalable (PWA)
+
+Outfy se puede instalar como app en el móvil y el ordenador:
+
+- **Android y Chrome/Edge de escritorio**: aparece un aviso «Instalar Outfy» (y un botón en el perfil) que abre el diálogo nativo de instalación.
+- **iPhone/iPad**: Safari no tiene diálogo de instalación, así que el perfil explica los pasos (Compartir → Añadir a pantalla de inicio).
+- El *service worker* de Angular (`ngsw-config.json`, solo en el build de producción) guarda la app para que abra al instante y sin conexión, y las fotos de las prendas. Los datos de la API no se guardan en caché.
+- Cuando se publica una versión nueva, la app muestra un aviso «Actualizar».
+
 ## Desarrollo
 
 Requisitos: Node 22+ y la API en marcha en `http://localhost:3000` (ver `outfy-back`).

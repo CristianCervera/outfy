@@ -1,11 +1,11 @@
 <div class="page">
   <header class="page-head">
     <div>
-      <h1>Usuarios</h1>
-      <p>{{ total() }} usuarios registrados</p>
+      <h1>{{ 'usersAdmin.title' | t }}</h1>
+      <p>{{ 'usersAdmin.count' | t: { n: total() } }}</p>
     </div>
     <button class="btn primary" (click)="openCreate()">
-      <app-icon name="plus" />Nuevo usuario
+      <app-icon name="plus" />{{ 'usersAdmin.new' | t }}
     </button>
   </header>
 
@@ -13,19 +13,19 @@
     <input
       class="input search"
       type="search"
-      placeholder="Buscar por nombre o email"
+      [placeholder]="'usersAdmin.search' | t"
       [(ngModel)]="search"
       (ngModelChange)="onFilter(true)"
     />
     <select class="input" [(ngModel)]="role" (ngModelChange)="onFilter()">
-      <option value="">Todos los roles</option>
-      <option value="USER">Usuarios</option>
-      <option value="ADMIN">Administradores</option>
+      <option value="">{{ 'usersAdmin.allRoles' | t }}</option>
+      <option value="USER">{{ 'usersAdmin.roleUsers' | t }}</option>
+      <option value="ADMIN">{{ 'usersAdmin.roleAdmins' | t }}</option>
     </select>
     <select class="input" [(ngModel)]="status" (ngModelChange)="onFilter()">
-      <option value="">Cualquier estado</option>
-      <option value="active">Activos</option>
-      <option value="inactive">Desactivados</option>
+      <option value="">{{ 'usersAdmin.anyStatus' | t }}</option>
+      <option value="active">{{ 'usersAdmin.statusActive' | t }}</option>
+      <option value="inactive">{{ 'usersAdmin.statusInactive' | t }}</option>
     </select>
   </div>
 
@@ -34,13 +34,13 @@
       <table class="table">
         <thead>
           <tr>
-            <th>Usuario</th>
-            <th>Rol</th>
-            <th>Estado</th>
-            <th class="num">Prendas</th>
-            <th class="num">Outfits</th>
-            <th>Último acceso</th>
-            <th>Alta</th>
+            <th>{{ 'usersAdmin.colUser' | t }}</th>
+            <th>{{ 'usersAdmin.colRole' | t }}</th>
+            <th>{{ 'usersAdmin.colStatus' | t }}</th>
+            <th class="num">{{ 'usersAdmin.colGarments' | t }}</th>
+            <th class="num">{{ 'usersAdmin.colOutfits' | t }}</th>
+            <th>{{ 'usersAdmin.colLastLogin' | t }}</th>
+            <th>{{ 'usersAdmin.colCreated' | t }}</th>
             <th></th>
           </tr>
         </thead>
@@ -57,12 +57,12 @@
               </td>
               <td>
                 <span class="badge" [class.accent]="u.role === 'ADMIN'">{{
-                  u.role === 'ADMIN' ? 'Admin' : 'Usuario'
+                  (u.role === 'ADMIN' ? 'usersAdmin.admin' : 'usersAdmin.user') | t
                 }}</span>
               </td>
               <td>
                 <span class="badge" [class.ok]="u.active" [class.danger]="!u.active">{{
-                  u.active ? 'Activo' : 'Desactivado'
+                  (u.active ? 'usersAdmin.active' : 'usersAdmin.inactive') | t
                 }}</span>
               </td>
               <td class="num">{{ u.garmentCount }}</td>
@@ -70,28 +70,36 @@
               <td class="small">
                 {{
                   u.lastLoginAt
-                    ? (u.lastLoginAt | date: 'd MMM yyyy, HH:mm' : undefined : 'es')
-                    : 'Nunca'
+                    ? (u.lastLoginAt | date: ('usersAdmin.dateTime' | t))
+                    : ('usersAdmin.never' | t)
                 }}
               </td>
-              <td class="small">{{ u.createdAt | date: 'd MMM yyyy' : undefined : 'es' }}</td>
+              <td class="small">{{ u.createdAt | date: ('usersAdmin.date' | t) }}</td>
               <td>
                 <div class="actions">
                   <a
                     class="btn sm icon ghost"
-                    title="Ver actividad"
+                    [title]="'usersAdmin.seeActivity' | t"
                     [routerLink]="['/admin/actividad']"
                     [queryParams]="{ userId: u.id }"
                     ><app-icon name="activity"
                   /></a>
-                  <button class="btn sm icon ghost" title="Editar" (click)="openEdit(u)">
+                  <button
+                    class="btn sm icon ghost"
+                    [title]="'usersAdmin.edit' | t"
+                    (click)="openEdit(u)"
+                  >
                     <app-icon name="edit" />
                   </button>
                   @if (u.id !== auth.user()?.id) {
                     <button class="btn sm ghost" (click)="toggleActive(u)">
-                      {{ u.active ? 'Desactivar' : 'Activar' }}
+                      {{ (u.active ? 'usersAdmin.deactivate' : 'usersAdmin.activate') | t }}
                     </button>
-                    <button class="btn sm icon ghost" title="Eliminar" (click)="remove(u)">
+                    <button
+                      class="btn sm icon ghost"
+                      [title]="'usersAdmin.delete' | t"
+                      (click)="remove(u)"
+                    >
                       <app-icon name="trash" />
                     </button>
                   }
@@ -101,7 +109,7 @@
           } @empty {
             <tr>
               <td colspan="8" class="muted">
-                {{ loading() ? 'Cargando…' : 'No hay usuarios con esos filtros.' }}
+                {{ (loading() ? 'common.loading' : 'usersAdmin.noMatch') | t }}
               </td>
             </tr>
           }
@@ -120,35 +128,46 @@
           </div>
           <div class="row small">
             <span class="badge" [class.accent]="u.role === 'ADMIN'">{{
-              u.role === 'ADMIN' ? 'Admin' : 'Usuario'
+              (u.role === 'ADMIN' ? 'usersAdmin.admin' : 'usersAdmin.user') | t
             }}</span>
             <span class="badge" [class.ok]="u.active" [class.danger]="!u.active">{{
-              u.active ? 'Activo' : 'Desactivado'
+              (u.active ? 'usersAdmin.active' : 'usersAdmin.inactive') | t
             }}</span>
-            <span class="muted">{{ u.garmentCount }} prendas · {{ u.outfitCount }} outfits</span>
+            <span class="muted">{{
+              'usersAdmin.counts' | t: { garments: u.garmentCount, outfits: u.outfitCount }
+            }}</span>
           </div>
           <p class="small muted">
-            Último acceso:
             {{
-              u.lastLoginAt ? (u.lastLoginAt | date: 'd MMM, HH:mm' : undefined : 'es') : 'nunca'
+              'usersAdmin.lastLogin'
+                | t
+                  : {
+                      date: u.lastLoginAt
+                        ? (u.lastLoginAt | date: ('usersAdmin.shortDateTime' | t))
+                        : ('usersAdmin.never' | t),
+                    }
             }}
           </p>
           <div class="row">
             <button class="btn sm ghost" (click)="openEdit(u)">
-              <app-icon name="edit" />Editar
+              <app-icon name="edit" />{{ 'usersAdmin.edit' | t }}
             </button>
             @if (u.id !== auth.user()?.id) {
               <button class="btn sm ghost" (click)="toggleActive(u)">
-                {{ u.active ? 'Desactivar' : 'Activar' }}
+                {{ (u.active ? 'usersAdmin.deactivate' : 'usersAdmin.activate') | t }}
               </button>
-              <button class="btn sm icon ghost" (click)="remove(u)" aria-label="Eliminar">
+              <button
+                class="btn sm icon ghost"
+                (click)="remove(u)"
+                [attr.aria-label]="'usersAdmin.delete' | t"
+              >
                 <app-icon name="trash" />
               </button>
             }
           </div>
         </div>
       } @empty {
-        <p class="muted">{{ loading() ? 'Cargando…' : 'No hay usuarios con esos filtros.' }}</p>
+        <p class="muted">{{ (loading() ? 'common.loading' : 'usersAdmin.noMatch') | t }}</p>
       }
     </div>
   </section>
@@ -158,7 +177,7 @@
       <button class="btn sm ghost" [disabled]="page() === 1" (click)="goTo(page() - 1)">
         <app-icon name="back" />
       </button>
-      <span class="small">Página {{ page() }} de {{ pages() }}</span>
+      <span class="small">{{ 'usersAdmin.page' | t: { page: page(), pages: pages() } }}</span>
       <button class="btn sm ghost" [disabled]="page() === pages()" (click)="goTo(page() + 1)">
         <app-icon name="next" />
       </button>
@@ -168,18 +187,17 @@
 
 <dialog #dialog class="dialog" (close)="formError.set(null)">
   <form class="dialog-body" (ngSubmit)="submit()">
-    <h2>{{ form.id ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+    <h2>{{ (form.id ? 'usersAdmin.editTitle' : 'usersAdmin.newTitle') | t }}</h2>
     <label class="field"
-      ><span>Nombre</span><input class="input" name="name" [(ngModel)]="form.name" required
+      ><span>{{ 'usersAdmin.name' | t }}</span
+      ><input class="input" name="name" [(ngModel)]="form.name" required
     /></label>
     <label class="field"
-      ><span>Email</span
+      ><span>{{ 'usersAdmin.email' | t }}</span
       ><input class="input" name="email" type="email" [(ngModel)]="form.email" required
     /></label>
     <label class="field">
-      <span>{{
-        form.id ? 'Nueva contraseña (déjala vacía para no cambiarla)' : 'Contraseña'
-      }}</span>
+      <span>{{ (form.id ? 'usersAdmin.newPassword' : 'usersAdmin.password') | t }}</span>
       <input
         class="input"
         name="password"
@@ -189,15 +207,15 @@
       />
     </label>
     <label class="field">
-      <span>Rol</span>
+      <span>{{ 'usersAdmin.role' | t }}</span>
       <select
         class="input"
         name="role"
         [(ngModel)]="form.role"
         [disabled]="form.id === auth.user()?.id"
       >
-        <option value="USER">Usuario: gestiona su armario y outfits</option>
-        <option value="ADMIN">Administrador: gestiona usuarios</option>
+        <option value="USER">{{ 'usersAdmin.roleUserHelp' | t }}</option>
+        <option value="ADMIN">{{ 'usersAdmin.roleAdminHelp' | t }}</option>
       </select>
     </label>
     <label class="switch">
@@ -207,16 +225,16 @@
         [(ngModel)]="form.active"
         [disabled]="form.id === auth.user()?.id"
       />
-      Cuenta activa
+      {{ 'usersAdmin.accountActive' | t }}
     </label>
     @if (formError()) {
       <p class="error-text">{{ formError() }}</p>
     }
     <div class="row">
       <span class="spacer"></span>
-      <button type="button" class="btn ghost" (click)="close()">Cancelar</button>
+      <button type="button" class="btn ghost" (click)="close()">{{ 'common.cancel' | t }}</button>
       <button type="submit" class="btn primary" [disabled]="saving()">
-        {{ saving() ? 'Guardando…' : 'Guardar' }}
+        {{ (saving() ? 'common.saving' : 'common.save') | t }}
       </button>
     </div>
   </form>

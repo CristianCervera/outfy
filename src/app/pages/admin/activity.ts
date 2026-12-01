@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/auth.interceptor';
 import { AdminApi } from '../../core/data.service';
-import { ACTION_LABELS } from '../../core/labels';
+import { ACTIONS, actionLabel } from '../../core/labels';
+import { TranslatePipe } from '../../core/i18n/i18n';
 import { ActivityLog } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { Icon } from '../../shared/icon';
@@ -13,27 +14,27 @@ const PAGE = 50;
 
 @Component({
   selector: 'app-admin-activity',
-  imports: [DatePipe, FormsModule, RouterLink, Icon],
+  imports: [DatePipe, FormsModule, RouterLink, Icon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
       <header class="page-head">
         <div>
-          <h1>Registro de actividad</h1>
-          <p>Altas, accesos y cambios realizados en la aplicación</p>
+          <h1>{{ 'admin.logTitle' | t }}</h1>
+          <p>{{ 'admin.logSubtitle' | t }}</p>
         </div>
       </header>
 
       <div class="row">
         <select class="input auto" [(ngModel)]="action" (ngModelChange)="reload()">
-          <option value="">Todas las acciones</option>
-          @for (a of actions; track a[0]) {
-            <option [value]="a[0]">{{ a[1] }}</option>
+          <option value="">{{ 'admin.allActions' | t }}</option>
+          @for (a of actions; track a) {
+            <option [value]="a">{{ actionLabel(a) }}</option>
           }
         </select>
         @if (userId()) {
           <a class="chip on" routerLink="/admin/actividad"
-            >Filtrando por un usuario <app-icon name="x"
+            >{{ 'admin.filteringUser' | t }} <app-icon name="x"
           /></a>
         }
       </div>
@@ -43,28 +44,28 @@ const PAGE = 50;
           <table class="table">
             <thead>
               <tr>
-                <th>Fecha</th>
-                <th>Usuario</th>
-                <th>Acción</th>
-                <th>Detalle</th>
+                <th>{{ 'admin.date' | t }}</th>
+                <th>{{ 'admin.user' | t }}</th>
+                <th>{{ 'admin.action' | t }}</th>
+                <th>{{ 'admin.detail' | t }}</th>
               </tr>
             </thead>
             <tbody>
               @for (a of logs(); track a.id) {
                 <tr>
                   <td class="small nowrap">
-                    {{ a.createdAt | date: 'd MMM yyyy, HH:mm:ss' : undefined : 'es' }}
+                    {{ a.createdAt | date: ('admin.longDateTime' | t) }}
                   </td>
                   <td>{{ a.userLabel }}</td>
                   <td>
-                    <span class="badge">{{ labels[a.action] ?? a.action }}</span>
+                    <span class="badge">{{ actionLabel(a.action) }}</span>
                   </td>
                   <td class="small muted">{{ a.details }}</td>
                 </tr>
               } @empty {
                 <tr>
                   <td colspan="4" class="muted">
-                    {{ loading() ? 'Cargando…' : 'Sin registros.' }}
+                    {{ (loading() ? 'common.loading' : 'admin.noLogs') | t }}
                   </td>
                 </tr>
               }
@@ -73,7 +74,9 @@ const PAGE = 50;
         </div>
       </section>
       @if (hasMore()) {
-        <button class="btn ghost" (click)="more()" [disabled]="loading()">Cargar más</button>
+        <button class="btn ghost" (click)="more()" [disabled]="loading()">
+          {{ 'admin.loadMore' | t }}
+        </button>
       }
     </div>
   `,
@@ -90,8 +93,8 @@ export class AdminActivityPage {
   private readonly api = inject(AdminApi);
   private readonly toast = inject(ToastService);
   readonly userId = input<string>();
-  protected readonly labels = ACTION_LABELS;
-  protected readonly actions = Object.entries(ACTION_LABELS);
+  protected readonly actionLabel = actionLabel;
+  protected readonly actions = ACTIONS;
   protected action = '';
   protected readonly logs = signal<ActivityLog[]>([]);
   protected readonly loading = signal(false);

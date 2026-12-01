@@ -15,6 +15,7 @@ import { AuthService } from '../../core/auth.service';
 import { AdminApi } from '../../core/data.service';
 import { AdminUser, Role } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
+import { t, TranslatePipe } from '../../core/i18n/i18n';
 import { confirmAction } from '../../shared/confirm';
 import { Icon } from '../../shared/icon';
 
@@ -29,7 +30,7 @@ interface UserForm {
 
 @Component({
   selector: 'app-admin-users',
-  imports: [DatePipe, FormsModule, RouterLink, Icon],
+  imports: [DatePipe, FormsModule, RouterLink, Icon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './users.html',
   styles: `
@@ -203,9 +204,7 @@ export class AdminUsersPage {
       (!f.id && f.password.length < 8) ||
       (f.password && f.password.length < 8)
     ) {
-      this.formError.set(
-        'Revisa los datos: nombre, email válido y contraseña de al menos 8 caracteres.',
-      );
+      this.formError.set(t('usersAdmin.invalid'));
       return;
     }
     this.saving.set(true);
@@ -219,7 +218,7 @@ export class AdminUsersPage {
           active: f.active,
           ...(f.password && { password: f.password }),
         });
-        this.toast.success('Usuario actualizado');
+        this.toast.success(t('usersAdmin.updated'));
       } else {
         await this.api.createUser({
           name: f.name.trim(),
@@ -228,7 +227,7 @@ export class AdminUsersPage {
           role: f.role,
           active: f.active,
         });
-        this.toast.success('Usuario creado');
+        this.toast.success(t('usersAdmin.created'));
       }
       this.close();
       await this.load();
@@ -242,7 +241,7 @@ export class AdminUsersPage {
   async toggleActive(u: AdminUser) {
     try {
       await this.api.updateUser(u.id, { active: !u.active });
-      this.toast.success(u.active ? 'Usuario desactivado' : 'Usuario activado');
+      this.toast.success(t(u.active ? 'usersAdmin.deactivated' : 'usersAdmin.activated'));
       await this.load();
     } catch (e) {
       this.toast.error(errorMessage(e));
@@ -250,15 +249,10 @@ export class AdminUsersPage {
   }
 
   async remove(u: AdminUser) {
-    if (
-      !confirmAction(
-        `¿Eliminar a ${u.name} (${u.email})? Se borrarán también sus prendas y outfits. No se puede deshacer.`,
-      )
-    )
-      return;
+    if (!confirmAction(t('usersAdmin.confirmDelete', { name: u.name, email: u.email }))) return;
     try {
       await this.api.deleteUser(u.id);
-      this.toast.success('Usuario eliminado');
+      this.toast.success(t('usersAdmin.deleted'));
       await this.load();
     } catch (e) {
       this.toast.error(errorMessage(e));

@@ -9,7 +9,8 @@ import {
 import { FormsModule } from '@angular/forms';
 import { errorMessage } from '../../core/auth.interceptor';
 import { AdminApi, CatalogService } from '../../core/data.service';
-import { SEASON_LABELS, STYLE_LABELS } from '../../core/labels';
+import { seasonLabel, styleLabel } from '../../core/labels';
+import { lang, t, TranslatePipe } from '../../core/i18n/i18n';
 import { Trend } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { confirmAction } from '../../shared/confirm';
@@ -19,20 +20,17 @@ type TrendForm = Omit<Trend, 'id'> & { id: string | null };
 
 @Component({
   selector: 'app-admin-trends',
-  imports: [FormsModule, Icon],
+  imports: [FormsModule, Icon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
       <header class="page-head">
         <div>
-          <h1>Tendencias</h1>
-          <p>
-            Lo que está de moda: Outfy da prioridad a estos colores y estilos en «¿Qué me pongo
-            hoy?»
-          </p>
+          <h1>{{ 'trendsAdmin.title' | t }}</h1>
+          <p>{{ 'trendsAdmin.subtitle' | t }}</p>
         </div>
         <button class="btn primary" (click)="open()">
-          <app-icon name="plus" />Nueva tendencia
+          <app-icon name="plus" />{{ 'trendsAdmin.new' | t }}
         </button>
       </header>
 
@@ -45,24 +43,32 @@ type TrendForm = Omit<Trend, 'id'> & { id: string | null };
               }
             </div>
             <div class="row">
-              <h3>{{ t.name }}</h3>
-              <span class="spacer"></span><span class="badge">{{ seasons[t.season] }}</span>
+              <h3>{{ displayName(t) }}</h3>
+              <span class="spacer"></span><span class="badge">{{ seasonLabel(t.season) }}</span>
             </div>
-            <p class="small muted">{{ t.description }}</p>
+            <p class="small muted">{{ displayDescription(t) }}</p>
             <div class="chips">
               @for (s of t.styles; track s) {
-                <span class="chip static">{{ styleLabels[s] }}</span>
+                <span class="chip static">{{ styleLabel(s) }}</span>
               }
             </div>
             <div class="row">
               <span class="badge" [class.ok]="t.active">{{
-                t.active ? 'Activa' : 'Inactiva'
+                (t.active ? 'trendsAdmin.active' : 'trendsAdmin.inactive') | t
               }}</span>
               <span class="spacer"></span>
-              <button class="btn sm icon ghost" (click)="open(t)" aria-label="Editar">
+              <button
+                class="btn sm icon ghost"
+                (click)="open(t)"
+                [attr.aria-label]="'trendsAdmin.edit' | t"
+              >
                 <app-icon name="edit" />
               </button>
-              <button class="btn sm icon ghost" (click)="remove(t)" aria-label="Eliminar">
+              <button
+                class="btn sm icon ghost"
+                (click)="remove(t)"
+                [attr.aria-label]="'trendsAdmin.delete' | t"
+              >
                 <app-icon name="trash" />
               </button>
             </div>
@@ -73,13 +79,13 @@ type TrendForm = Omit<Trend, 'id'> & { id: string | null };
 
     <dialog #dialog class="dialog">
       <form class="dialog-body" (ngSubmit)="save()">
-        <h2>{{ form.id ? 'Editar tendencia' : 'Nueva tendencia' }}</h2>
+        <h2>{{ (form.id ? 'trendsAdmin.editTitle' : 'trendsAdmin.newTitle') | t }}</h2>
         <label class="field"
-          ><span>Nombre</span
+          ><span>{{ 'trendsAdmin.name' | t }}</span
           ><input class="input" name="name" [(ngModel)]="form.name" required maxlength="80"
         /></label>
         <label class="field"
-          ><span>Descripción</span
+          ><span>{{ 'trendsAdmin.description' | t }}</span
           ><textarea
             class="input"
             name="description"
@@ -88,16 +94,32 @@ type TrendForm = Omit<Trend, 'id'> & { id: string | null };
             maxlength="400"
           ></textarea>
         </label>
+        <p class="muted small">{{ 'trendsAdmin.englishHint' | t }}</p>
+        <label class="field"
+          ><span>{{ 'trendsAdmin.nameEn' | t }}</span
+          ><input class="input" name="nameEn" lang="en" [(ngModel)]="form.nameEn" maxlength="80"
+        /></label>
+        <label class="field"
+          ><span>{{ 'trendsAdmin.descriptionEn' | t }}</span
+          ><textarea
+            class="input"
+            name="descriptionEn"
+            lang="en"
+            rows="2"
+            [(ngModel)]="form.descriptionEn"
+            maxlength="400"
+          ></textarea>
+        </label>
         <label class="field">
-          <span>Temporada</span>
+          <span>{{ 'trendsAdmin.season' | t }}</span>
           <select class="input" name="season" [(ngModel)]="form.season">
             @for (s of seasonKeys; track s) {
-              <option [value]="s">{{ seasons[s] }}</option>
+              <option [value]="s">{{ seasonLabel(s) }}</option>
             }
           </select>
         </label>
         <div class="field">
-          <span>Colores</span>
+          <span>{{ 'trendsAdmin.colors' | t }}</span>
           <div class="row">
             @for (c of form.colors; track $index) {
               <span class="color"
@@ -114,13 +136,13 @@ type TrendForm = Omit<Trend, 'id'> & { id: string | null };
             }
             @if (form.colors.length < 8) {
               <button type="button" class="btn sm ghost" (click)="addColor()">
-                <app-icon name="plus" />Color
+                <app-icon name="plus" />{{ 'trendsAdmin.color' | t }}
               </button>
             }
           </div>
         </div>
         <div class="field">
-          <span>Estilos</span>
+          <span>{{ 'trendsAdmin.styles' | t }}</span>
           <div class="chips">
             @for (s of catalog.catalog()?.styles ?? []; track s) {
               <button
@@ -129,13 +151,13 @@ type TrendForm = Omit<Trend, 'id'> & { id: string | null };
                 [class.on]="form.styles.includes(s)"
                 (click)="toggle(form.styles, s)"
               >
-                {{ styleLabels[s] }}
+                {{ styleLabel(s) }}
               </button>
             }
           </div>
         </div>
         <div class="field">
-          <span>Prendas clave</span>
+          <span>{{ 'trendsAdmin.keyGarments' | t }}</span>
           <div class="chips">
             @for (c of catalog.catalog()?.categories ?? []; track c.code) {
               <button
@@ -150,12 +172,16 @@ type TrendForm = Omit<Trend, 'id'> & { id: string | null };
           </div>
         </div>
         <label class="row"
-          ><input type="checkbox" name="active" [(ngModel)]="form.active" />Activa</label
+          ><input type="checkbox" name="active" [(ngModel)]="form.active" />{{
+            'trendsAdmin.active' | t
+          }}</label
         >
         <div class="row">
           <span class="spacer"></span>
-          <button type="button" class="btn ghost" (click)="dialog.close()">Cancelar</button>
-          <button class="btn primary" type="submit">Guardar</button>
+          <button type="button" class="btn ghost" (click)="dialog.close()">
+            {{ 'common.cancel' | t }}
+          </button>
+          <button class="btn primary" type="submit">{{ 'common.save' | t }}</button>
         </div>
       </form>
     </dialog>
@@ -209,8 +235,11 @@ export class AdminTrendsPage {
   private readonly toast = inject(ToastService);
   protected readonly catalog = inject(CatalogService);
   protected readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
-  protected readonly styleLabels = STYLE_LABELS;
-  protected readonly seasons = SEASON_LABELS;
+  protected readonly styleLabel = styleLabel;
+  protected readonly seasonLabel = seasonLabel;
+  protected readonly displayName = (tr: Trend) => (lang() === 'en' && tr.nameEn) || tr.name;
+  protected readonly displayDescription = (tr: Trend) =>
+    (lang() === 'en' && tr.descriptionEn) || tr.description;
   protected readonly seasonKeys = ['all', 'spring', 'summer', 'autumn', 'winter'];
   protected readonly trends = signal<Trend[]>([]);
   protected form: TrendForm = this.blank();
@@ -224,6 +253,8 @@ export class AdminTrendsPage {
       id: null,
       name: '',
       description: '',
+      nameEn: '',
+      descriptionEn: '',
       season: 'all',
       colors: ['#b5543c'],
       styles: [],
@@ -265,24 +296,24 @@ export class AdminTrendsPage {
   async save() {
     const { id, ...data } = this.form;
     if (data.name.trim().length < 2) {
-      this.toast.error('Pon un nombre a la tendencia');
+      this.toast.error(t('trendsAdmin.nameRequired'));
       return;
     }
     try {
       if (id) await this.api.updateTrend(id, data);
       else await this.api.createTrend(data);
       this.dialog()?.nativeElement.close();
-      this.toast.success('Tendencia guardada');
+      this.toast.success(t('trendsAdmin.saved'));
       await this.load();
     } catch (e) {
       this.toast.error(errorMessage(e));
     }
   }
 
-  async remove(t: Trend) {
-    if (!confirmAction(`¿Eliminar la tendencia «${t.name}»?`)) return;
+  async remove(trend: Trend) {
+    if (!confirmAction(t('trendsAdmin.confirmDelete', { name: trend.name }))) return;
     try {
-      await this.api.deleteTrend(t.id);
+      await this.api.deleteTrend(trend.id);
       await this.load();
     } catch (e) {
       this.toast.error(errorMessage(e));

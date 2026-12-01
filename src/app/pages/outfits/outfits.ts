@@ -3,7 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/auth.interceptor';
 import { OutfitsApi } from '../../core/data.service';
-import { STYLE_LABELS } from '../../core/labels';
+import { styleLabel } from '../../core/labels';
+import { t, TranslatePipe } from '../../core/i18n/i18n';
 import { Outfit } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { confirmAction } from '../../shared/confirm';
@@ -11,41 +12,37 @@ import { Icon } from '../../shared/icon';
 import { OutfitBoard } from '../../shared/outfit-board';
 import { ScoreBadge } from '../../shared/score-badge';
 
-const SOURCE_LABELS: Record<string, string> = {
-  manual: 'Creado por ti',
-  generated: 'Generado',
-  today: 'Outfit del día',
-};
-
 @Component({
   selector: 'app-outfits',
-  imports: [DatePipe, RouterLink, Icon, OutfitBoard, ScoreBadge],
+  imports: [DatePipe, RouterLink, Icon, OutfitBoard, ScoreBadge, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
       <header class="page-head">
         <div>
-          <h1>Mis outfits</h1>
-          <p>{{ outfits().length }} combinaciones guardadas</p>
+          <h1>{{ 'outfits.title' | t }}</h1>
+          <p>{{ 'outfits.count' | t: { n: outfits().length } }}</p>
         </div>
         <div class="row">
-          <a class="btn ghost" routerLink="/outfits/nuevo"><app-icon name="plus" />Crear a mano</a>
+          <a class="btn ghost" routerLink="/outfits/nuevo"
+            ><app-icon name="plus" />{{ 'outfits.createManual' | t }}</a
+          >
           <a class="btn primary" routerLink="/outfits/generar"
-            ><app-icon name="sparkles" />Generar</a
+            ><app-icon name="sparkles" />{{ 'outfits.generate' | t }}</a
           >
         </div>
       </header>
 
       <div class="chips">
         <button class="chip" [class.on]="filter() === 'all'" (click)="filter.set('all')">
-          Todos
+          {{ 'outfits.all' | t }}
         </button>
         <button class="chip" [class.on]="filter() === 'fav'" (click)="filter.set('fav')">
-          <app-icon name="heart" />Favoritos
+          <app-icon name="heart" />{{ 'outfits.favorites' | t }}
         </button>
         @for (s of usedStyles(); track s) {
           <button class="chip" [class.on]="filter() === s" (click)="filter.set(s)">
-            {{ styleLabels[s] }}
+            {{ styleLabel(s) }}
           </button>
         }
       </div>
@@ -59,10 +56,10 @@ const SOURCE_LABELS: Record<string, string> = {
       } @else if (!outfits().length) {
         <div class="card empty">
           <app-icon name="layers" />
-          <h2>Todavía no tienes outfits</h2>
-          <p>Pide a Outfy que combine tu ropa según el estilo que quieras, o crea uno a mano.</p>
+          <h2>{{ 'outfits.emptyTitle' | t }}</h2>
+          <p>{{ 'outfits.emptyText' | t }}</p>
           <a class="btn primary" routerLink="/outfits/generar"
-            ><app-icon name="sparkles" />Generar outfits</a
+            ><app-icon name="sparkles" />{{ 'outfits.generateOutfits' | t }}</a
           >
         </div>
       } @else {
@@ -82,37 +79,50 @@ const SOURCE_LABELS: Record<string, string> = {
                 </div>
                 <div class="row small">
                   @if (o.style) {
-                    <span class="badge accent">{{ styleLabels[o.style] }}</span>
+                    <span class="badge accent">{{ styleLabel(o.style) }}</span>
                   }
-                  <span class="badge">{{ sourceLabels[o.source] }}</span>
+                  <span class="badge">{{ 'outfits.source.' + o.source | t }}</span>
                   @if (o.occasion) {
                     <span class="badge">{{ o.occasion }}</span>
                   }
                 </div>
                 <p class="small muted">
                   @if (o.timesWorn) {
-                    Usado {{ o.timesWorn }} {{ o.timesWorn === 1 ? 'vez' : 'veces' }} · último
-                    {{ o.lastWornAt | date: 'd MMM' : undefined : 'es' }}
+                    {{
+                      (o.timesWorn === 1 ? 'outfits.wornOnce' : 'outfits.wornMany')
+                        | t
+                          : {
+                              n: o.timesWorn,
+                              date: (o.lastWornAt | date: ('outfits.dateFormat' | t)),
+                            }
+                    }}
                   } @else {
-                    Aún sin estrenar
+                    {{ 'outfits.neverWorn' | t }}
                   }
                 </p>
                 <div class="row actions">
                   <button class="btn sm primary" (click)="wear(o)">
-                    <app-icon name="check" />Me lo pongo
+                    <app-icon name="check" />{{ 'outfits.wear' | t }}
                   </button>
                   <button
                     class="btn sm icon ghost"
                     [class.fav]="o.favorite"
                     (click)="toggleFavorite(o)"
-                    aria-label="Favorito"
+                    [attr.aria-label]="'outfits.favorite' | t"
                   >
                     <app-icon name="heart" />
                   </button>
-                  <a class="btn sm icon ghost" [routerLink]="['/outfits', o.id]" aria-label="Editar"
+                  <a
+                    class="btn sm icon ghost"
+                    [routerLink]="['/outfits', o.id]"
+                    [attr.aria-label]="'outfits.edit' | t"
                     ><app-icon name="edit"
                   /></a>
-                  <button class="btn sm icon ghost" (click)="remove(o)" aria-label="Eliminar">
+                  <button
+                    class="btn sm icon ghost"
+                    (click)="remove(o)"
+                    [attr.aria-label]="'outfits.delete' | t"
+                  >
                     <app-icon name="trash" />
                   </button>
                 </div>
@@ -164,8 +174,7 @@ const SOURCE_LABELS: Record<string, string> = {
 export class OutfitsPage {
   private readonly api = inject(OutfitsApi);
   private readonly toast = inject(ToastService);
-  protected readonly styleLabels = STYLE_LABELS;
-  protected readonly sourceLabels = SOURCE_LABELS;
+  protected readonly styleLabel = styleLabel;
 
   protected readonly outfits = signal<Outfit[]>([]);
   protected readonly loading = signal(true);
@@ -203,7 +212,7 @@ export class OutfitsPage {
   async wear(o: Outfit) {
     try {
       this.replace(await this.api.wear(o.id));
-      this.toast.success('Anotado en tu historial');
+      this.toast.success(t('outfits.logged'));
     } catch (e) {
       this.toast.error(errorMessage(e));
     }
@@ -218,11 +227,11 @@ export class OutfitsPage {
   }
 
   async remove(o: Outfit) {
-    if (!confirmAction(`¿Eliminar el outfit «${o.name}»? Las prendas no se borran.`)) return;
+    if (!confirmAction(t('outfits.confirmDelete', { name: o.name }))) return;
     try {
       await this.api.remove(o.id);
       this.outfits.update((list) => list.filter((x) => x.id !== o.id));
-      this.toast.success('Outfit eliminado');
+      this.toast.success(t('outfits.deleted'));
     } catch (e) {
       this.toast.error(errorMessage(e));
     }

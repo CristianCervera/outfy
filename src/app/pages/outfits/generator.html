@@ -1,53 +1,55 @@
 <div class="page">
   <header class="page-head">
     <div>
-      <h1>Generar outfits</h1>
-      <p>Elige un estilo y Outfy combinará las prendas de tu armario.</p>
+      <h1>{{ 'generator.title' | t }}</h1>
+      <p>{{ 'generator.subtitle' | t }}</p>
     </div>
   </header>
 
   <section class="stack">
-    <h2>1. ¿Qué estilo te apetece?</h2>
+    <h2>{{ 'generator.step1' | t }}</h2>
     <div class="styles">
       <button class="style" [class.on]="style() === null" (click)="style.set(null)">
         <span class="style-art any"><app-icon name="sparkles" /></span>
-        <strong>Sorpréndeme</strong>
-        <small>Según tus gustos</small>
+        <strong>{{ 'generator.surprise' | t }}</strong>
+        <small>{{ 'generator.surpriseHint' | t }}</small>
       </button>
       @for (s of catalog.catalog()?.styles ?? []; track s) {
         <button class="style" [class.on]="style() === s" (click)="style.set(s)">
           <span class="style-art"
             ><app-garment-art [category]="styleIcons[s][0]" [color]="styleIcons[s][1]"
           /></span>
-          <strong>{{ styleLabels[s] }}</strong>
-          <small>{{ styleDescriptions[s] }}</small>
+          <strong>{{ styleLabel(s) }}</strong>
+          <small>{{ styleDescription(s) }}</small>
         </button>
       }
     </div>
   </section>
 
   <section class="stack">
-    <h2>2. ¿Para qué tiempo?</h2>
+    <h2>{{ 'generator.step2' | t }}</h2>
     <div class="chips">
       <button class="chip" [class.on]="weatherMode() === 'auto'" (click)="weatherMode.set('auto')">
-        <app-icon name="pin" />El de hoy{{ hasLocation() ? '' : ' (según temporada)' }}
+        <app-icon name="pin" />{{
+          (hasLocation() ? 'generator.todayWeather' : 'generator.todaySeason') | t
+        }}
       </button>
       <button
         class="chip"
         [class.on]="weatherMode() === 'manual'"
         (click)="weatherMode.set('manual')"
       >
-        <app-icon name="thermometer" />Elegir temperatura
+        <app-icon name="thermometer" />{{ 'generator.pickTemp' | t }}
       </button>
       <button class="chip" [class.on]="weatherMode() === 'none'" (click)="weatherMode.set('none')">
-        Da igual
+        {{ 'generator.noMatter' | t }}
       </button>
     </div>
     @if (weatherMode() === 'manual') {
       <div class="card flat manual">
         <label class="field">
           <span
-            >Temperatura: <b>{{ temperature() }} °C</b></span
+            >{{ 'generator.temperature' | t }} <b>{{ temperature() }} °C</b></span
           >
           <input
             type="range"
@@ -67,18 +69,20 @@
 
   <section class="stack">
     <div class="row">
-      <h2>3. ¿Alguna prenda que quieras llevar sí o sí?</h2>
-      <span class="muted small">(opcional)</span>
+      <h2>{{ 'generator.step3' | t }}</h2>
+      <span class="muted small">{{ 'common.optional' | t }}</span>
     </div>
     <div class="row">
       @for (g of included(); track g.id) {
-        <button class="picked" (click)="toggleInclude(g.id)" title="Quitar">
+        <button class="picked" (click)="toggleInclude(g.id)" [title]="'generator.remove' | t">
           <app-garment-visual [garment]="g" />
           <span>{{ g.name }}</span><app-icon name="x" />
         </button>
       }
       <button class="btn sm ghost" (click)="showPicker.set(!showPicker())">
-        <app-icon name="plus" />{{ showPicker() ? 'Cerrar' : 'Elegir prendas' }}
+        <app-icon name="plus" />{{
+          (showPicker() ? 'generator.close' : 'generator.pickGarments') | t
+        }}
       </button>
     </div>
     @if (showPicker()) {
@@ -93,44 +97,46 @@
             <app-garment-visual [garment]="g" />
           </button>
         } @empty {
-          <p class="muted">Tu armario está vacío.</p>
+          <p class="muted">{{ 'generator.emptyWardrobe' | t }}</p>
         }
       </div>
     }
   </section>
 
   <button class="btn primary big" (click)="generate()" [disabled]="loading()">
-    <app-icon name="sparkles" />{{ loading() ? 'Combinando tu ropa…' : 'Generar outfits' }}
+    <app-icon name="sparkles" />{{ (loading() ? 'generator.combining' : 'generator.generate') | t }}
   </button>
 
   @if (result(); as r) {
     <section id="results" class="stack">
       <div class="row">
-        <h2>Propuestas</h2>
+        <h2>{{ 'generator.proposals' | t }}</h2>
         <span class="spacer"></span>
         @if (r.context.temperature !== null) {
           <span class="badge"
             >{{ r.context.temperature | number: '1.0-0' }} °C{{
-              r.context.rainy ? ' · lluvia' : ''
+              r.context.rainy ? ' · ' + ('generator.rain' | t) : ''
             }}</span
           >
         }
         <span class="badge">{{ r.context.seasonLabel }}</span>
-        <button class="btn sm ghost" (click)="generate()"><app-icon name="refresh" />Otras</button>
+        <button class="btn sm ghost" (click)="generate()">
+          <app-icon name="refresh" />{{ 'generator.others' | t }}
+        </button>
       </div>
       @if (r.context.weatherError && weatherMode() === 'auto') {
         <p class="small muted">
-          {{ r.context.weatherError }}: hemos usado la temporada como referencia.
+          {{ 'generator.seasonFallback' | t: { error: r.context.weatherError } }}
         </p>
       }
       @if (!r.suggestions.length) {
         <div class="card empty">
           <app-icon name="hanger" />
-          <h3>Necesitas más prendas para generar outfits</h3>
+          <h3>{{ 'generator.needMore' | t }}</h3>
           @for (m of r.missing; track m) {
             <p>{{ m }}</p>
           }
-          <a class="btn primary" routerLink="/armario/nueva">Añadir prendas</a>
+          <a class="btn primary" routerLink="/armario/nueva">{{ 'generator.addGarments' | t }}</a>
         </div>
       } @else {
         @if (r.missing.length) {
@@ -151,13 +157,15 @@
                 }
               </ul>
               <div class="row">
-                <span class="small muted">{{ s.garments.length }} prendas</span>
+                <span class="small muted">{{
+                  'generator.garmentsCount' | t: { n: s.garments.length }
+                }}</span>
                 <span class="spacer"></span>
                 @if (savedIdx().has($index)) {
-                  <span class="badge ok">Guardado</span>
+                  <span class="badge ok">{{ 'generator.saved' | t }}</span>
                 } @else {
                   <button class="btn sm primary" (click)="save(s, $index)">
-                    <app-icon name="save" />Guardar
+                    <app-icon name="save" />{{ 'generator.save' | t }}
                   </button>
                 }
               </div>

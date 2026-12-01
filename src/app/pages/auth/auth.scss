@@ -52,6 +52,7 @@
   padding: 14px;
 }
 .panel {
+  position: relative;
   display: grid;
   place-items: center;
   padding: 24px 16px;
@@ -82,4 +83,10 @@ form {
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   font-size: 0.88rem;
+}
+
+.lang {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
 }

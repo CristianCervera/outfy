@@ -3,7 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/auth.interceptor';
 import { CatalogService, GarmentsApi } from '../../core/data.service';
-import { SLOT_LABELS } from '../../core/labels';
+import { colorName } from '../../core/color';
+import { SLOTS, slotLabel } from '../../core/labels';
+import { TranslatePipe } from '../../core/i18n/i18n';
 import { Garment } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { GarmentVisual } from '../../shared/garment-visual';
@@ -13,21 +15,21 @@ const VIEW_KEY = 'outfy.wardrobe.view';
 
 @Component({
   selector: 'app-wardrobe',
-  imports: [RouterLink, FormsModule, GarmentVisual, Icon],
+  imports: [RouterLink, FormsModule, GarmentVisual, Icon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
       <header class="page-head">
         <div>
-          <h1>Mi armario</h1>
-          <p>{{ garments().length }} prendas registradas</p>
+          <h1>{{ 'wardrobe.title' | t }}</h1>
+          <p>{{ 'wardrobe.count' | t: { n: garments().length } }}</p>
         </div>
         <div class="row">
           <a class="btn ghost" routerLink="/outfits/nuevo"
-            ><app-icon name="layers" />Crear outfit</a
+            ><app-icon name="layers" />{{ 'wardrobe.createOutfit' | t }}</a
           >
           <a class="btn primary" routerLink="/armario/nueva"
-            ><app-icon name="camera" />Añadir prenda</a
+            ><app-icon name="camera" />{{ 'wardrobe.addGarment' | t }}</a
           >
         </div>
       </header>
@@ -38,7 +40,7 @@ const VIEW_KEY = 'outfy.wardrobe.view';
           <input
             class="input"
             type="search"
-            placeholder="Buscar por nombre, marca o color"
+            [placeholder]="'wardrobe.search' | t"
             [ngModel]="search()"
             (ngModelChange)="search.set($event)"
           />
@@ -49,18 +51,22 @@ const VIEW_KEY = 'outfy.wardrobe.view';
             [class.on]="onlyFavorites()"
             (click)="onlyFavorites.set(!onlyFavorites())"
           >
-            <app-icon name="heart" />Favoritas
+            <app-icon name="heart" />{{ 'common.favorites' | t }}
           </button>
-          <div class="toggle" role="group" aria-label="Vista">
-            <button [class.on]="view() === 'art'" (click)="setView('art')">Dibujo</button>
-            <button [class.on]="view() === 'photo'" (click)="setView('photo')">Fotos</button>
+          <div class="toggle" role="group" [attr.aria-label]="'common.view' | t">
+            <button [class.on]="view() === 'art'" (click)="setView('art')">
+              {{ 'common.art' | t }}
+            </button>
+            <button [class.on]="view() === 'photo'" (click)="setView('photo')">
+              {{ 'common.photos' | t }}
+            </button>
           </div>
         </div>
       </div>
 
       <div class="chips slots">
         <button class="chip" [class.on]="slot() === null" (click)="slot.set(null)">
-          Todo <span class="count">{{ garments().length }}</span>
+          {{ 'common.all' | t }} <span class="count">{{ garments().length }}</span>
         </button>
         @for (s of slots(); track s.code) {
           <button class="chip" [class.on]="slot() === s.code" (click)="slot.set(s.code)">
@@ -78,14 +84,14 @@ const VIEW_KEY = 'outfy.wardrobe.view';
       } @else if (!garments().length) {
         <div class="card empty">
           <app-icon name="hanger" />
-          <h2>Tu armario está vacío</h2>
-          <p>Haz una foto a tu primera prenda: Outfy detectará su color y la dibujará por ti.</p>
+          <h2>{{ 'wardrobe.emptyTitle' | t }}</h2>
+          <p>{{ 'wardrobe.emptyText' | t }}</p>
           <a class="btn primary" routerLink="/armario/nueva"
-            ><app-icon name="camera" />Añadir mi primera prenda</a
+            ><app-icon name="camera" />{{ 'wardrobe.addFirst' | t }}</a
           >
         </div>
       } @else if (!filtered().length) {
-        <p class="empty">No hay prendas con esos filtros.</p>
+        <p class="empty">{{ 'wardrobe.noMatch' | t }}</p>
       } @else {
         <div class="grid">
           @for (g of filtered(); track g.id) {
@@ -97,7 +103,7 @@ const VIEW_KEY = 'outfy.wardrobe.view';
                 class="fav"
                 [class.on]="g.favorite"
                 (click)="toggleFavorite(g)"
-                [attr.aria-label]="g.favorite ? 'Quitar de favoritas' : 'Marcar como favorita'"
+                [attr.aria-label]="(g.favorite ? 'wardrobe.unfavorite' : 'wardrobe.favorite') | t"
               >
                 <app-icon name="heart" />
               </button>
@@ -106,7 +112,8 @@ const VIEW_KEY = 'outfy.wardrobe.view';
                   ><strong>{{ g.name }}</strong></a
                 >
                 <span class="meta">
-                  <span class="swatch" [style.background]="g.colorHex"></span>{{ g.colorName }} ·
+                  <span class="swatch" [style.background]="g.colorHex"></span
+                  >{{ colorName(g.colorHex) }} ·
                   {{ categoryLabel(g.category) }}
                 </span>
               </div>
@@ -243,6 +250,7 @@ const VIEW_KEY = 'outfy.wardrobe.view';
   `,
 })
 export class WardrobePage {
+  protected readonly colorName = colorName;
   private readonly api = inject(GarmentsApi);
   private readonly catalog = inject(CatalogService);
   private readonly toast = inject(ToastService);
@@ -260,9 +268,11 @@ export class WardrobePage {
       const slot = this.catalog.category(g.category)?.slot ?? 'top';
       counts.set(slot, (counts.get(slot) ?? 0) + 1);
     }
-    return Object.entries(SLOT_LABELS)
-      .filter(([code]) => counts.has(code))
-      .map(([code, label]) => ({ code, label, count: counts.get(code)! }));
+    return SLOTS.filter((code) => counts.has(code)).map((code) => ({
+      code,
+      label: slotLabel(code),
+      count: counts.get(code)!,
+    }));
   });
 
   protected readonly filtered = computed(() => {
@@ -272,7 +282,7 @@ export class WardrobePage {
       if (this.slot() && this.catalog.category(g.category)?.slot !== this.slot()) return false;
       if (
         q &&
-        ![g.name, g.brand ?? '', g.colorName, this.categoryLabel(g.category)].some((t) =>
+        ![g.name, g.brand ?? '', colorName(g.colorHex), this.categoryLabel(g.category)].some((t) =>
           t.toLowerCase().includes(q),
         )
       )
