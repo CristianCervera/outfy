@@ -5,6 +5,8 @@ import { filter, map } from 'rxjs';
 import { AuthService } from '../core/auth.service';
 import { Icon } from '../shared/icon';
 import { Logo } from '../shared/logo';
+import { AppBanners } from '../shared/app-banners';
+import { TranslatePipe } from '../core/i18n/i18n';
 
 interface NavItem {
   path: string;
@@ -14,47 +16,47 @@ interface NavItem {
 }
 
 const USER_NAV: NavItem[] = [
-  { path: '/hoy', label: 'Hoy', icon: 'sun' },
-  { path: '/armario', label: 'Armario', icon: 'hanger' },
-  { path: '/outfits/generar', label: 'Generar', icon: 'sparkles' },
-  { path: '/outfits', label: 'Outfits', icon: 'layers', exact: true },
-  { path: '/perfil', label: 'Perfil', icon: 'user' },
+  { path: '/hoy', label: 'nav.today', icon: 'sun' },
+  { path: '/armario', label: 'nav.wardrobe', icon: 'hanger' },
+  { path: '/outfits/generar', label: 'nav.generate', icon: 'sparkles' },
+  { path: '/outfits', label: 'nav.outfits', icon: 'layers', exact: true },
+  { path: '/perfil', label: 'nav.profile', icon: 'user' },
 ];
 
 const ADMIN_NAV: NavItem[] = [
-  { path: '/admin', label: 'Panel', icon: 'dashboard', exact: true },
-  { path: '/admin/usuarios', label: 'Usuarios', icon: 'users' },
-  { path: '/admin/actividad', label: 'Actividad', icon: 'activity' },
-  { path: '/admin/tendencias', label: 'Tendencias', icon: 'trend' },
+  { path: '/admin', label: 'nav.dashboard', icon: 'dashboard', exact: true },
+  { path: '/admin/usuarios', label: 'nav.users', icon: 'users' },
+  { path: '/admin/actividad', label: 'nav.activity', icon: 'activity' },
+  { path: '/admin/tendencias', label: 'nav.trends', icon: 'trend' },
 ];
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Logo, TranslatePipe, AppBanners],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <aside class="sidebar">
-      <a class="brand" routerLink="/" aria-label="Outfy, inicio"><app-logo /></a>
+      <a class="brand" routerLink="/" [attr.aria-label]="'nav.home' | t"><app-logo /></a>
       <nav>
-        <p class="section">Mi armario</p>
+        <p class="section">{{ 'nav.myWardrobe' | t }}</p>
         @for (item of userNav; track item.path) {
           <a
             [routerLink]="item.path"
             routerLinkActive="active"
             [routerLinkActiveOptions]="{ exact: !!item.exact }"
           >
-            <app-icon [name]="item.icon" />{{ item.label }}
+            <app-icon [name]="item.icon" />{{ item.label | t }}
           </a>
         }
         @if (auth.isAdmin()) {
-          <p class="section">Administración</p>
+          <p class="section">{{ 'nav.admin' | t }}</p>
           @for (item of adminNav; track item.path) {
             <a
               [routerLink]="item.path"
               routerLinkActive="active"
               [routerLinkActiveOptions]="{ exact: !!item.exact }"
             >
-              <app-icon [name]="item.icon" />{{ item.label }}
+              <app-icon [name]="item.icon" />{{ item.label | t }}
             </a>
           }
         }
@@ -63,26 +65,29 @@ const ADMIN_NAV: NavItem[] = [
         <div class="avatar">{{ initials() }}</div>
         <div class="who">
           <strong>{{ auth.user()?.name }}</strong>
-          <span>{{ auth.isAdmin() ? 'Administrador' : 'Usuario' }}</span>
+          <span>{{ (auth.isAdmin() ? 'nav.roleAdmin' : 'nav.roleUser') | t }}</span>
         </div>
-        <button class="btn icon ghost" title="Cerrar sesión" (click)="auth.logout()">
+        <button class="btn icon ghost" [title]="'nav.logout' | t" (click)="auth.logout()">
           <app-icon name="logout" />
         </button>
       </div>
     </aside>
 
     <header class="topbar">
-      <a class="brand" routerLink="/" aria-label="Outfy, inicio"><app-logo /></a>
+      <a class="brand" routerLink="/" [attr.aria-label]="'nav.home' | t"><app-logo /></a>
       <span class="spacer"></span>
       @if (auth.isAdmin() && !inAdmin()) {
-        <a class="btn sm ghost" routerLink="/admin"><app-icon name="shield" />Admin</a>
+        <a class="btn sm ghost" routerLink="/admin"
+          ><app-icon name="shield" />{{ 'nav.adminShort' | t }}</a
+        >
       }
-      <button class="btn icon ghost" title="Cerrar sesión" (click)="auth.logout()">
+      <button class="btn icon ghost" [title]="'nav.logout' | t" (click)="auth.logout()">
         <app-icon name="logout" />
       </button>
     </header>
 
     <main><router-outlet /></main>
+    <app-banners />
 
     <nav class="tabbar">
       @for (item of mobileNav(); track item.path) {
@@ -91,7 +96,7 @@ const ADMIN_NAV: NavItem[] = [
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: !!item.exact }"
         >
-          <app-icon [name]="item.icon" /><span>{{ item.label }}</span>
+          <app-icon [name]="item.icon" /><span>{{ item.label | t }}</span>
         </a>
       }
     </nav>
@@ -264,7 +269,7 @@ export class Shell {
   /** On mobile an admin gets the admin tabs inside /admin, plus a way back to the wardrobe. */
   protected readonly mobileNav = computed(() =>
     this.auth.isAdmin() && this.inAdmin()
-      ? [...ADMIN_NAV, { path: '/hoy', label: 'Armario', icon: 'hanger' }]
+      ? [...ADMIN_NAV, { path: '/hoy', label: 'nav.wardrobe', icon: 'hanger' }]
       : USER_NAV,
   );
   protected readonly initials = computed(() =>

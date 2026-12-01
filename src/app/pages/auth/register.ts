@@ -5,10 +5,12 @@ import { errorMessage } from '../../core/auth.interceptor';
 import { AuthService } from '../../core/auth.service';
 import { GarmentArt } from '../../shared/garment-art';
 import { Logo } from '../../shared/logo';
+import { LangSwitch } from '../../shared/lang-switch';
+import { t, TranslatePipe } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, GarmentArt, Logo],
+  imports: [ReactiveFormsModule, RouterLink, GarmentArt, Logo, LangSwitch, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './register.html',
   styleUrl: './auth.scss',
@@ -37,7 +39,7 @@ export class RegisterPage {
       await this.auth.register(name, email, password);
       await this.router.navigateByUrl('/armario/nueva');
     } catch (e) {
-      this.error.set(errorMessage(e, 'No se ha podido crear la cuenta'));
+      this.error.set(errorMessage(e, t('auth.registerFailed')));
     } finally {
       this.loading.set(false);
     }

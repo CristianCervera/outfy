@@ -5,10 +5,12 @@ import { errorMessage } from '../../core/auth.interceptor';
 import { AuthService } from '../../core/auth.service';
 import { GarmentArt } from '../../shared/garment-art';
 import { Logo } from '../../shared/logo';
+import { LangSwitch } from '../../shared/lang-switch';
+import { t, TranslatePipe } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, GarmentArt, Logo],
+  imports: [ReactiveFormsModule, RouterLink, GarmentArt, Logo, LangSwitch, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.html',
   styleUrl: './auth.scss',
@@ -37,7 +39,7 @@ export class LoginPage {
       await this.auth.login(email, password);
       await this.router.navigateByUrl(this.auth.home());
     } catch (e) {
-      this.error.set(errorMessage(e, 'No se ha podido iniciar sesión'));
+      this.error.set(errorMessage(e, t('auth.loginFailed')));
     } finally {
       this.loading.set(false);
     }

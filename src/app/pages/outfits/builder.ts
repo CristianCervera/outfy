@@ -11,7 +11,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/auth.interceptor';
 import { CatalogService, GarmentsApi, OutfitsApi } from '../../core/data.service';
-import { SLOT_LABELS, STYLE_LABELS } from '../../core/labels';
+import { SLOTS, slotLabel, styleLabel } from '../../core/labels';
+import { t, TranslatePipe } from '../../core/i18n/i18n';
 import { Garment, Suggestion } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { confirmAction } from '../../shared/confirm';
@@ -22,7 +23,7 @@ import { ScoreBadge } from '../../shared/score-badge';
 
 @Component({
   selector: 'app-builder',
-  imports: [FormsModule, RouterLink, Icon, OutfitBoard, ScoreBadge, GarmentVisual],
+  imports: [FormsModule, RouterLink, Icon, OutfitBoard, ScoreBadge, GarmentVisual, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './builder.html',
   styleUrl: './builder.scss',
@@ -33,7 +34,7 @@ export class BuilderPage {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   protected readonly catalog = inject(CatalogService);
-  protected readonly styleLabels = STYLE_LABELS;
+  protected readonly styleLabel = styleLabel;
 
   readonly id = input<string>();
   protected readonly isEdit = computed(() => !!this.id());
@@ -56,11 +57,10 @@ export class BuilderPage {
   });
   protected readonly groups = computed(() => {
     const slotOf = (g: Garment) => this.catalog.category(g.category)?.slot ?? 'top';
-    return Object.entries(SLOT_LABELS)
-      .filter(([slot]) => !this.slotFilter() || this.slotFilter() === slot)
-      .map(([slot, label]) => ({
+    return SLOTS.filter((slot) => !this.slotFilter() || this.slotFilter() === slot)
+      .map((slot) => ({
         slot,
-        label,
+        label: slotLabel(slot),
         items: this.wardrobe().filter((g) => slotOf(g) === slot),
       }))
       .filter((g) => g.items.length);
@@ -69,7 +69,9 @@ export class BuilderPage {
     const present = new Set<string>(
       this.wardrobe().map((g) => this.catalog.category(g.category)?.slot ?? 'top'),
     );
-    return Object.entries(SLOT_LABELS).filter(([slot]) => present.has(slot));
+    return SLOTS.filter((slot) => present.has(slot)).map(
+      (slot) => [slot, slotLabel(slot)] as const,
+    );
   });
 
   private evalTimer?: ReturnType<typeof setTimeout>;
@@ -110,7 +112,7 @@ export class BuilderPage {
       this.notes.set(o.notes ?? '');
       this.selectedIds.set(o.garments.map((g) => g.id));
     } catch (e) {
-      this.toast.error(errorMessage(e, 'No se ha encontrado el outfit'));
+      this.toast.error(errorMessage(e, t('builder.notFound')));
       void this.router.navigateByUrl('/outfits');
     }
   }
@@ -123,11 +125,11 @@ export class BuilderPage {
 
   async save() {
     if (!this.selectedIds().length) {
-      this.toast.error('Elige al menos una prenda');
+      this.toast.error(t('builder.pickOne'));
       return;
     }
     const payload = {
-      name: this.name().trim() || 'Mi outfit',
+      name: this.name().trim() || t('builder.defaultName'),
       garmentIds: this.selectedIds(),
       style: this.style(),
       occasion: this.occasion().trim() || null,
@@ -137,7 +139,7 @@ export class BuilderPage {
     try {
       if (this.id()) await this.outfitsApi.update(this.id()!, payload);
       else await this.outfitsApi.create({ ...payload, source: 'manual' });
-      this.toast.success('Outfit guardado');
+      this.toast.success(t('builder.saved'));
       await this.router.navigateByUrl('/outfits');
     } catch (e) {
       this.toast.error(errorMessage(e));
@@ -147,10 +149,10 @@ export class BuilderPage {
   }
 
   async remove() {
-    if (!this.id() || !confirmAction('¿Eliminar este outfit?')) return;
+    if (!this.id() || !confirmAction(t('builder.confirmDelete'))) return;
     try {
       await this.outfitsApi.remove(this.id()!);
-      this.toast.success('Outfit eliminado');
+      this.toast.success(t('builder.deleted'));
       await this.router.navigateByUrl('/outfits');
     } catch (e) {
       this.toast.error(errorMessage(e));

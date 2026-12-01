@@ -9,40 +9,37 @@
       <app-garment-art category="dress" color="#e9c2c0" pattern="floral" secondary="#ffffff" />
       <app-garment-art category="boots" color="#3f2a1d" />
     </div>
-    <h2>Tu armario, en tu bolsillo.</h2>
-    <p>
-      Fotografía tu ropa, deja que Outfy reconozca sus colores y recibe outfits pensados para tu
-      estilo, el tiempo y las tendencias.
-    </p>
+    <h2>{{ 'auth.heroTitle' | t }}</h2>
+    <p>{{ 'auth.heroText' | t }}</p>
   </div>
-  <small>Outfy · armario digital</small>
+  <small>{{ 'auth.heroFoot' | t }}</small>
 </section>
-
 <section class="panel">
+  <app-lang-switch class="lang" />
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="mobile-brand"><app-logo /></div>
     <div>
-      <h1>Hola de nuevo</h1>
-      <p class="muted">Entra para ver tu armario y tu outfit de hoy.</p>
+      <h1>{{ 'auth.loginTitle' | t }}</h1>
+      <p class="muted">{{ 'auth.loginSubtitle' | t }}</p>
     </div>
     @if (expired()) {
-      <p class="notice">Tu sesión ha caducado. Vuelve a entrar.</p>
+      <p class="notice">{{ 'auth.expired' | t }}</p>
     }
     <label class="field">
-      <span>Email</span>
+      <span>{{ 'auth.email' | t }}</span>
       <input
         class="input"
         type="email"
         formControlName="email"
         autocomplete="email"
-        placeholder="tu@email.com"
+        [placeholder]="'auth.emailPlaceholder' | t"
       />
       @if (form.controls.email.touched && form.controls.email.invalid) {
-        <small class="error-text">Introduce un email válido</small>
+        <small class="error-text">{{ 'auth.emailInvalid' | t }}</small>
       }
     </label>
     <label class="field">
-      <span>Contraseña</span>
+      <span>{{ 'auth.password' | t }}</span>
       <input
         class="input"
         type="password"
@@ -54,8 +51,10 @@
       <p class="error-text">{{ error() }}</p>
     }
     <button class="btn primary block" type="submit" [disabled]="loading()">
-      {{ loading() ? 'Entrando…' : 'Entrar' }}
+      {{ (loading() ? 'auth.loggingIn' : 'auth.login') | t }}
     </button>
-    <p class="switch">¿No tienes cuenta? <a routerLink="/registro">Crea una gratis</a></p>
+    <p class="switch">
+      {{ 'auth.noAccount' | t }} <a routerLink="/registro">{{ 'auth.createFree' | t }}</a>
+    </p>
   </form>
 </section>

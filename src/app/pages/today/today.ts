@@ -5,7 +5,8 @@ import { RouterLink } from '@angular/router';
 import { errorMessage } from '../../core/auth.interceptor';
 import { AuthService } from '../../core/auth.service';
 import { CatalogService, OutfitsApi } from '../../core/data.service';
-import { STYLE_LABELS } from '../../core/labels';
+import { styleLabel } from '../../core/labels';
+import { locale, t, TranslatePipe } from '../../core/i18n/i18n';
 import { Suggestion, TodayResult } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { Icon } from '../../shared/icon';
@@ -14,7 +15,16 @@ import { ScoreBadge } from '../../shared/score-badge';
 
 @Component({
   selector: 'app-today',
-  imports: [DatePipe, DecimalPipe, FormsModule, RouterLink, Icon, OutfitBoard, ScoreBadge],
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    FormsModule,
+    RouterLink,
+    Icon,
+    OutfitBoard,
+    ScoreBadge,
+    TranslatePipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.html',
   styleUrl: './today.scss',
@@ -24,7 +34,8 @@ export class TodayPage {
   private readonly toast = inject(ToastService);
   protected readonly auth = inject(AuthService);
   protected readonly catalog = inject(CatalogService);
-  protected readonly styleLabels = STYLE_LABELS;
+  protected readonly styleLabel = styleLabel;
+  protected readonly firstName = () => this.auth.user()?.name?.split(' ')[0] ?? '';
 
   protected readonly data = signal<TodayResult | null>(null);
   protected readonly loading = signal(true);
@@ -64,7 +75,7 @@ export class TodayPage {
       this.data.set(result);
       this.current.set(result.outfit);
     } catch (e) {
-      this.toast.error(errorMessage(e, 'No se ha podido preparar tu outfit'));
+      this.toast.error(errorMessage(e, t('today.loadFailed')));
     } finally {
       this.loading.set(false);
     }
@@ -77,7 +88,7 @@ export class TodayPage {
 
   useMyLocation() {
     if (!('geolocation' in navigator)) {
-      this.toast.error('Tu navegador no permite obtener la ubicación');
+      this.toast.error(t('today.noGeolocation'));
       return;
     }
     this.locating.set(true);
@@ -89,7 +100,11 @@ export class TodayPage {
         this.manualTemp.set(null);
         this.locating.set(false);
         try {
-          await this.auth.updateProfile({ latitude: lat, longitude: lon, city: 'Mi ubicación' });
+          await this.auth.updateProfile({
+            latitude: lat,
+            longitude: lon,
+            city: t('today.myLocation'),
+          });
         } catch {
           /* using it for this session is enough */
         }
@@ -97,9 +112,7 @@ export class TodayPage {
       },
       () => {
         this.locating.set(false);
-        this.toast.error(
-          'No se ha podido obtener tu ubicación. Elige tu ciudad en el perfil o indica la temperatura.',
-        );
+        this.toast.error(t('today.geoFailed'));
       },
       { timeout: 10000, maximumAge: 30 * 60 * 1000 },
     );
@@ -117,7 +130,9 @@ export class TodayPage {
     try {
       const d = this.data();
       await this.api.create({
-        name: `Outfit del ${new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`,
+        name: t('today.outfitOf', {
+          date: new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'long' }),
+        }),
         garmentIds: outfit.garments.map((g) => g.id),
         style: outfit.style,
         source: 'today',
@@ -129,7 +144,7 @@ export class TodayPage {
         },
       });
       this.worn.set(true);
-      this.toast.success('¡Perfecto! Lo hemos guardado en tus outfits y en tu historial.');
+      this.toast.success(t('today.worn'));
     } catch (e) {
       this.toast.error(errorMessage(e));
     } finally {

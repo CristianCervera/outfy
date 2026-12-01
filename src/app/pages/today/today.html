@@ -1,12 +1,15 @@
 <div class="page">
   <header class="hero" [class]="'w-' + weatherIcon()">
     <div class="hero-text">
-      <p class="date">{{ data()?.date ?? '' | date: "EEEE, d 'de' MMMM" : undefined : 'es' }}</p>
-      <h1>¿Qué me pongo hoy?</h1>
+      <p class="date">{{ data()?.date ?? '' | date: ('today.dateFormat' | t) }}</p>
+      <h1>{{ 'today.title' | t }}</h1>
       <p class="sub">
-        Hola {{ auth.user()?.name?.split(' ')?.[0] }}, esto es lo que te recomendamos{{
-          data()?.seasonLabel ? ' en ' + data()!.seasonLabel.toLowerCase() : ''
-        }}.
+        {{
+          data()?.seasonLabel
+            ? ('today.greetingSeason'
+              | t: { name: firstName(), season: data()!.seasonLabel.toLowerCase() })
+            : ('today.greeting' | t: { name: firstName() })
+        }}
       </p>
     </div>
 
@@ -16,12 +19,16 @@
           <app-icon [name]="w.icon" [stroke]="1.6" class="w-icon" />
           <div>
             <div class="temp">{{ w.temperature | number: '1.0-0' }}°</div>
-            <div class="small muted">Sensación {{ w.apparentTemperature | number: '1.0-0' }}°</div>
+            <div class="small muted">
+              {{ 'today.feelsLike' | t: { n: (w.apparentTemperature | number: '1.0-0') } }}
+            </div>
           </div>
         </div>
         <div class="w-desc">
           <strong>{{ w.description }}</strong>
-          <span class="small muted">{{ data()?.location?.name ?? 'Tu ubicación' }}</span>
+          <span class="small muted">{{
+            data()?.location?.name ?? ('today.yourLocation' | t)
+          }}</span>
         </div>
         <div class="w-stats">
           <span
@@ -36,35 +43,37 @@
           <app-icon name="thermometer" [stroke]="1.6" class="w-icon" />
           <div>
             <div class="temp">{{ manualTemp() }}°</div>
-            <div class="small muted">Temperatura indicada</div>
+            <div class="small muted">{{ 'today.manualTemp' | t }}</div>
           </div>
         </div>
-        <button class="btn sm ghost" (click)="applyManualTemp(null)">Quitar</button>
+        <button class="btn sm ghost" (click)="applyManualTemp(null)">
+          {{ 'today.remove' | t }}
+        </button>
       } @else {
         <div class="w-empty">
           @if (data()?.weatherError) {
-            <p class="small">{{ data()?.weatherError }}. Usamos la temporada como referencia.</p>
+            <p class="small">{{ 'today.weatherFallback' | t: { error: data()?.weatherError } }}</p>
           } @else {
-            <p class="small">Dinos dónde estás para tener en cuenta el tiempo.</p>
+            <p class="small">{{ 'today.askLocation' | t }}</p>
           }
           <div class="row">
             <button class="btn sm primary" (click)="useMyLocation()" [disabled]="locating()">
-              <app-icon name="pin" />{{ locating() ? 'Buscando…' : 'Usar mi ubicación' }}
+              <app-icon name="pin" />{{ (locating() ? 'today.locating' : 'today.useLocation') | t }}
             </button>
-            <a class="btn sm ghost" routerLink="/perfil">Elegir ciudad</a>
+            <a class="btn sm ghost" routerLink="/perfil">{{ 'today.chooseCity' | t }}</a>
           </div>
         </div>
       }
       <details class="manual">
-        <summary>Indicar temperatura a mano</summary>
+        <summary>{{ 'today.setTemp' | t }}</summary>
         <div class="row">
           <input
             type="range"
             min="-10"
             max="40"
             [ngModel]="manualTemp() ?? 18"
-            #t
-            (change)="applyManualTemp(+t.value)"
+            #tempRange
+            (change)="applyManualTemp(+tempRange.value)"
           />
           <strong>{{ manualTemp() ?? 18 }}°</strong>
         </div>
@@ -73,10 +82,12 @@
   </header>
 
   <div class="chips style-chips">
-    <button class="chip" [class.on]="!style()" (click)="setStyle(null)">Cualquier estilo</button>
+    <button class="chip" [class.on]="!style()" (click)="setStyle(null)">
+      {{ 'today.anyStyle' | t }}
+    </button>
     @for (s of catalog.catalog()?.styles ?? []; track s) {
       <button class="chip" [class.on]="style() === s" (click)="setStyle(s)">
-        {{ styleLabels[s] }}
+        {{ styleLabel(s) }}
       </button>
     }
   </div>
@@ -86,12 +97,12 @@
   } @else if (!current()) {
     <div class="card empty">
       <app-icon name="hanger" />
-      <h2>Aún no podemos montarte un outfit</h2>
+      <h2>{{ 'today.cantBuild' | t }}</h2>
       @for (m of data()?.missing ?? []; track m) {
         <p>{{ m }}</p>
       }
       <a class="btn primary" routerLink="/armario/nueva"
-        ><app-icon name="camera" />Añadir prendas</a
+        ><app-icon name="camera" />{{ 'today.addGarments' | t }}</a
       >
     </div>
   } @else {
@@ -99,13 +110,19 @@
       <div class="board-wrap">
         <app-outfit-board [garments]="current()!.garments" [mode]="view()" />
         <div class="toggle">
-          <button [class.on]="view() === 'art'" (click)="view.set('art')">Dibujo</button>
-          <button [class.on]="view() === 'photo'" (click)="view.set('photo')">Fotos</button>
+          <button [class.on]="view() === 'art'" (click)="view.set('art')">
+            {{ 'common.art' | t }}
+          </button>
+          <button [class.on]="view() === 'photo'" (click)="view.set('photo')">
+            {{ 'common.photos' | t }}
+          </button>
         </div>
       </div>
       <div class="details">
         <div class="row">
-          <h2>{{ current() === data()?.outfit ? 'Tu outfit de hoy' : 'Alternativa' }}</h2>
+          <h2>
+            {{ (current() === data()?.outfit ? 'today.todayOutfit' : 'today.alternative') | t }}
+          </h2>
           <span class="spacer"></span>
           <app-score [value]="current()!.score" />
         </div>
@@ -119,7 +136,7 @@
         </ul>
         @if (current()!.reasons.length) {
           <div class="reasons">
-            <p class="label">Por qué te lo recomendamos</p>
+            <p class="label">{{ 'today.why' | t }}</p>
             @for (r of current()!.reasons; track r) {
               <p><app-icon name="check" />{{ r }}</p>
             }
@@ -134,14 +151,14 @@
         }
         <div class="row actions">
           @if (worn()) {
-            <span class="badge ok">¡Disfruta tu día!</span>
+            <span class="badge ok">{{ 'today.enjoy' | t }}</span>
           } @else {
             <button class="btn primary" (click)="wear()" [disabled]="saving()">
-              <app-icon name="check" />Me lo pongo
+              <app-icon name="check" />{{ 'today.wear' | t }}
             </button>
           }
           <button class="btn ghost" (click)="load()">
-            <app-icon name="refresh" />Otra propuesta
+            <app-icon name="refresh" />{{ 'today.another' | t }}
           </button>
         </div>
       </div>
@@ -149,7 +166,7 @@
 
     @if (options().length > 1) {
       <section class="stack">
-        <h2>Otras opciones</h2>
+        <h2>{{ 'today.otherOptions' | t }}</h2>
         <div class="alts">
           @for (o of options(); track $index) {
             <button
@@ -159,7 +176,9 @@
             >
               <app-outfit-board [garments]="o.garments" [compact]="true" />
               <span class="row"
-                ><span>{{ $index === 0 ? 'Recomendado' : 'Opción ' + ($index + 1) }}</span
+                ><span>{{
+                  $index === 0 ? ('today.recommended' | t) : ('today.option' | t: { n: $index + 1 })
+                }}</span
                 ><span class="spacer"></span><app-score [value]="o.score"
               /></span>
             </button>
@@ -171,7 +190,7 @@
 
   @if (data()?.trends?.length) {
     <section class="stack">
-      <h2>Tendencias de {{ data()?.seasonLabel?.toLowerCase() }}</h2>
+      <h2>{{ 'today.trendsOf' | t: { season: data()?.seasonLabel } }}</h2>
       <div class="trends">
         @for (t of data()!.trends; track t.id) {
           <article class="trend card flat">

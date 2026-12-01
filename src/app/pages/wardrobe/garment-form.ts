@@ -16,13 +16,15 @@ import { colorName, pickPixel } from '../../core/color';
 import { CatalogService, GarmentsApi } from '../../core/data.service';
 import { prepareImage } from '../../core/image';
 import {
-  FORMALITY_LABELS,
-  PATTERN_LABELS,
-  SEASON_LABELS,
-  SLOT_LABELS,
-  STYLE_LABELS,
-  WARMTH_LABELS,
+  formalityLabel,
+  patternLabel,
+  seasonLabel,
+  SLOTS,
+  slotLabel,
+  styleLabel,
+  warmthLabel,
 } from '../../core/labels';
+import { t, TranslatePipe } from '../../core/i18n/i18n';
 import { CategoryInfo, GarmentInput, PhotoAnalysis } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { confirmAction } from '../../shared/confirm';
@@ -39,7 +41,7 @@ function defaultSeasons(warmth: number): string[] {
 
 @Component({
   selector: 'app-garment-form',
-  imports: [FormsModule, RouterLink, GarmentArt, Icon],
+  imports: [FormsModule, RouterLink, GarmentArt, Icon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './garment-form.html',
   styleUrl: './garment-form.scss',
@@ -54,13 +56,11 @@ export class GarmentFormPage {
   readonly id = input<string>();
   protected readonly isEdit = computed(() => !!this.id());
 
-  protected readonly labels = {
-    style: STYLE_LABELS,
-    season: SEASON_LABELS,
-    pattern: PATTERN_LABELS,
-    warmth: WARMTH_LABELS,
-    formality: FORMALITY_LABELS,
-  };
+  protected readonly styleLabel = styleLabel;
+  protected readonly seasonLabel = seasonLabel;
+  protected readonly patternLabel = patternLabel;
+  protected readonly warmthLabel = warmthLabel;
+  protected readonly formalityLabel = formalityLabel;
 
   // Photo
   protected readonly photoUrl = signal<string | null>(null);
@@ -96,15 +96,22 @@ export class GarmentFormPage {
   );
   protected readonly categoryInfo = computed(() => this.catalog.category(this.category()));
   protected readonly currentColorName = computed(() => colorName(this.colorHex()));
-  protected readonly suggestedName = computed(
-    () =>
-      `${this.categoryInfo()?.label.split(' /')[0] ?? 'Prenda'} ${this.currentColorName().toLowerCase()}`,
-  );
+  protected readonly suggestedName = computed(() => {
+    const name = t('garmentForm.autoName', {
+      category: (
+        this.categoryInfo()?.label.split(' /')[0] ?? t('garmentForm.defaultCategory')
+      ).toLowerCase(),
+      color: this.currentColorName().toLowerCase(),
+    });
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  });
   protected readonly groups = computed(() => {
     const cats = this.catalog.catalog()?.categories ?? [];
-    return Object.entries(SLOT_LABELS)
-      .map(([slot, label]) => ({ slot, label, items: cats.filter((c) => c.slot === slot) }))
-      .filter((g) => g.items.length);
+    return SLOTS.map((slot) => ({
+      slot,
+      label: slotLabel(slot),
+      items: cats.filter((c) => c.slot === slot),
+    })).filter((g) => g.items.length);
   });
 
   constructor() {
@@ -157,7 +164,7 @@ export class GarmentFormPage {
       this.imageUrl.set(g.imageUrl);
       this.photoUrl.set(g.imageUrl);
     } catch (e) {
-      this.toast.error(errorMessage(e, 'No se ha encontrado la prenda'));
+      this.toast.error(errorMessage(e, t('garmentForm.notFound')));
       void this.router.navigateByUrl('/armario');
     } finally {
       this.loading.set(false);
@@ -170,7 +177,7 @@ export class GarmentFormPage {
     inputEl.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/') && file.type !== '') {
-      this.toast.error('El archivo debe ser una imagen');
+      this.toast.error(t('garmentForm.mustBeImage'));
       return;
     }
     this.uploading.set(true);
@@ -184,10 +191,12 @@ export class GarmentFormPage {
       this.colorHex.set(result.analysis.primary);
       this.secondaryColorHex.set(result.analysis.secondary);
       if (result.analysis.secondary && this.pattern() === 'solid') this.pattern.set('solid');
-      this.toast.success(`Color detectado: ${result.analysis.primaryName}`);
+      this.toast.success(
+        t('garmentForm.colorDetected', { color: colorName(result.analysis.primary) }),
+      );
     } catch (e) {
       this.photoUrl.set(this.imageUrl());
-      this.toast.error(errorMessage(e, 'No se ha podido procesar la foto'));
+      this.toast.error(errorMessage(e, t('garmentForm.photoFailed')));
     } finally {
       this.uploading.set(false);
     }
@@ -213,7 +222,7 @@ export class GarmentFormPage {
       else this.secondaryColorHex.set(hex);
       this.pickTarget.set(null);
     } catch {
-      this.toast.error('No se puede leer el color de esta imagen');
+      this.toast.error(t('garmentForm.cantReadColor'));
     }
   }
 
@@ -246,7 +255,7 @@ export class GarmentFormPage {
 
   async save(addAnother = false) {
     if (!this.name().trim()) {
-      this.toast.error('Ponle un nombre a la prenda');
+      this.toast.error(t('garmentForm.nameRequired'));
       return;
     }
     const input: GarmentInput = {
@@ -270,10 +279,10 @@ export class GarmentFormPage {
     try {
       if (this.id()) {
         await this.api.update(this.id()!, input);
-        this.toast.success('Prenda actualizada');
+        this.toast.success(t('garmentForm.updated'));
       } else {
         await this.api.create(input);
-        this.toast.success('¡Prenda añadida a tu armario!');
+        this.toast.success(t('garmentForm.added'));
       }
       if (addAnother && !this.id()) {
         this.reset();
@@ -282,7 +291,7 @@ export class GarmentFormPage {
         await this.router.navigateByUrl('/armario');
       }
     } catch (e) {
-      this.toast.error(errorMessage(e, 'No se ha podido guardar'));
+      this.toast.error(errorMessage(e, t('garmentForm.saveFailed')));
     } finally {
       this.saving.set(false);
     }
@@ -303,14 +312,10 @@ export class GarmentFormPage {
   }
 
   async remove() {
-    if (
-      !this.id() ||
-      !confirmAction('¿Eliminar esta prenda? También desaparecerá de los outfits que la usan.')
-    )
-      return;
+    if (!this.id() || !confirmAction(t('garmentForm.confirmDelete'))) return;
     try {
       await this.api.remove(this.id()!);
-      this.toast.success('Prenda eliminada');
+      this.toast.success(t('garmentForm.deleted'));
       await this.router.navigateByUrl('/armario');
     } catch (e) {
       this.toast.error(errorMessage(e));

@@ -4,69 +4,88 @@ import { FormsModule } from '@angular/forms';
 import { errorMessage } from '../../core/auth.interceptor';
 import { AuthService } from '../../core/auth.service';
 import { CatalogService, OutfitsApi } from '../../core/data.service';
-import { STYLE_LABELS } from '../../core/labels';
+import { styleLabel } from '../../core/labels';
+import { t, TranslatePipe } from '../../core/i18n/i18n';
+import { LangSwitch } from '../../shared/lang-switch';
+import { InstallCard } from '../../shared/install-card';
 import { Place } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { Icon } from '../../shared/icon';
 
 @Component({
   selector: 'app-profile',
-  imports: [DatePipe, FormsModule, Icon],
+  imports: [DatePipe, FormsModule, Icon, TranslatePipe, LangSwitch, InstallCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page narrow">
       <header class="page-head">
         <div>
-          <h1>Mi perfil</h1>
-          <p>Miembro desde {{ auth.user()?.createdAt | date: 'MMMM yyyy' : undefined : 'es' }}</p>
+          <h1>{{ 'profile.title' | t }}</h1>
+          <p>
+            {{
+              'profile.memberSince'
+                | t: { date: (auth.user()?.createdAt | date: ('profile.monthFormat' | t)) }
+            }}
+          </p>
         </div>
         <button class="btn ghost" (click)="auth.logout()">
-          <app-icon name="logout" />Cerrar sesión
+          <app-icon name="logout" />{{ 'profile.logout' | t }}
         </button>
       </header>
 
       <section class="card stack">
-        <h2>Datos personales</h2>
+        <h2>{{ 'profile.personal' | t }}</h2>
         <label class="field">
-          <span>Nombre</span>
+          <span>{{ 'profile.name' | t }}</span>
           <input class="input" [(ngModel)]="name" maxlength="120" />
         </label>
         <label class="field">
-          <span>Email</span>
+          <span>{{ 'profile.email' | t }}</span>
           <input class="input" [value]="auth.user()?.email" disabled />
         </label>
         <div>
-          <p class="label">Estilos favoritos</p>
-          <p class="muted small">Los usamos cuando no eliges un estilo concreto.</p>
+          <p class="label">{{ 'profile.favStyles' | t }}</p>
+          <p class="muted small">{{ 'profile.favStylesHint' | t }}</p>
           <div class="chips" style="margin-top: 8px">
             @for (s of catalog.catalog()?.styles ?? []; track s) {
               <button class="chip" [class.on]="styles().includes(s)" (click)="toggleStyle(s)">
-                {{ styleLabels[s] }}
+                {{ styleLabel(s) }}
               </button>
             }
           </div>
         </div>
-        <button class="btn primary" (click)="saveProfile()" [disabled]="saving()">Guardar</button>
+        <button class="btn primary" (click)="saveProfile()" [disabled]="saving()">
+          {{ 'profile.save' | t }}
+        </button>
       </section>
 
       <section class="card stack">
-        <h2>Ubicación para el tiempo</h2>
+        <h2>{{ 'profile.language' | t }}</h2>
+        <p class="muted small">{{ 'profile.languageHint' | t }}</p>
+        <div><app-lang-switch /></div>
+      </section>
+
+      <app-install-card />
+
+      <section class="card stack">
+        <h2>{{ 'profile.location' | t }}</h2>
         <p class="muted small">
           @if (auth.user()?.latitude != null) {
-            Ahora: <strong>{{ auth.user()?.city ?? 'Ubicación guardada' }}</strong>
+            {{ 'profile.now' | t }}
+            <strong>{{ auth.user()?.city ?? ('profile.savedLocation' | t) }}</strong>
           } @else {
-            Aún no has indicado tu ubicación: las recomendaciones usarán solo la temporada.
+            {{ 'profile.noLocation' | t }}
           }
         </p>
         <div class="row">
           <input
             class="input grow"
             [(ngModel)]="query"
-            placeholder="Busca tu ciudad"
+            [placeholder]="'profile.searchCity' | t"
             (keyup.enter)="search()"
           />
           <button class="btn dark" (click)="search()" [disabled]="searching()">
-            <app-icon name="search" />Buscar
+            <app-icon name="search" />{{ 'profile.search' | t }}
           </button>
         </div>
         @if (places().length) {
@@ -85,19 +104,21 @@ import { Icon } from '../../shared/icon';
         }
         <div class="row">
           <button class="btn ghost" (click)="locate()">
-            <app-icon name="pin" />Usar mi ubicación actual
+            <app-icon name="pin" />{{ 'profile.useCurrent' | t }}
           </button>
           @if (auth.user()?.latitude != null) {
-            <button class="btn ghost" (click)="clearLocation()">Quitar ubicación</button>
+            <button class="btn ghost" (click)="clearLocation()">
+              {{ 'profile.removeLocation' | t }}
+            </button>
           }
         </div>
       </section>
 
       <section class="card stack">
-        <h2>Cambiar contraseña</h2>
+        <h2>{{ 'profile.password' | t }}</h2>
         <div class="form-grid">
           <label class="field"
-            ><span>Contraseña actual</span
+            ><span>{{ 'profile.currentPassword' | t }}</span
             ><input
               class="input"
               type="password"
@@ -105,7 +126,7 @@ import { Icon } from '../../shared/icon';
               autocomplete="current-password"
           /></label>
           <label class="field"
-            ><span>Nueva contraseña</span
+            ><span>{{ 'profile.newPassword' | t }}</span
             ><input
               class="input"
               type="password"
@@ -118,7 +139,7 @@ import { Icon } from '../../shared/icon';
           (click)="changePassword()"
           [disabled]="!currentPassword || newPassword.length < 8"
         >
-          Cambiar contraseña
+          {{ 'profile.changePassword' | t }}
         </button>
       </section>
     </div>
@@ -168,7 +189,7 @@ export class ProfilePage {
   protected readonly catalog = inject(CatalogService);
   private readonly api = inject(OutfitsApi);
   private readonly toast = inject(ToastService);
-  protected readonly styleLabels = STYLE_LABELS;
+  protected readonly styleLabel = styleLabel;
 
   protected name = this.auth.user()?.name ?? '';
   protected readonly styles = signal<string[]>(this.auth.user()?.preferredStyles ?? []);
@@ -191,7 +212,7 @@ export class ProfilePage {
     this.saving.set(true);
     try {
       await this.auth.updateProfile({ name: this.name.trim(), preferredStyles: this.styles() });
-      this.toast.success('Perfil actualizado');
+      this.toast.success(t('profile.updated'));
     } catch (e) {
       this.toast.error(errorMessage(e));
     } finally {
@@ -204,7 +225,7 @@ export class ProfilePage {
     this.searching.set(true);
     try {
       this.places.set(await this.api.places(this.query.trim()));
-      if (!this.places().length) this.toast.show('No hemos encontrado esa ciudad');
+      if (!this.places().length) this.toast.show(t('profile.cityNotFound'));
     } catch (e) {
       this.toast.error(errorMessage(e));
     } finally {
@@ -217,7 +238,7 @@ export class ProfilePage {
       await this.auth.updateProfile({ city: p.name, latitude: p.latitude, longitude: p.longitude });
       this.places.set([]);
       this.query = '';
-      this.toast.success(`Ubicación guardada: ${p.name}`);
+      this.toast.success(t('profile.locationSavedAt', { place: p.name }));
     } catch (e) {
       this.toast.error(errorMessage(e));
     }
@@ -228,19 +249,19 @@ export class ProfilePage {
       (pos) =>
         void this.auth
           .updateProfile({
-            city: 'Mi ubicación',
+            city: t('profile.myLocation'),
             latitude: Math.round(pos.coords.latitude * 1000) / 1000,
             longitude: Math.round(pos.coords.longitude * 1000) / 1000,
           })
-          .then(() => this.toast.success('Ubicación guardada'))
+          .then(() => this.toast.success(t('profile.locationSaved')))
           .catch((e) => this.toast.error(errorMessage(e))),
-      () => this.toast.error('No se ha podido obtener tu ubicación'),
+      () => this.toast.error(t('profile.geoFailed')),
     );
   }
 
   async clearLocation() {
     await this.auth.updateProfile({ city: null, latitude: null, longitude: null });
-    this.toast.success('Ubicación eliminada');
+    this.toast.success(t('profile.locationRemoved'));
   }
 
   async changePassword() {
@@ -248,7 +269,7 @@ export class ProfilePage {
       await this.auth.changePassword(this.currentPassword, this.newPassword);
       this.currentPassword = '';
       this.newPassword = '';
-      this.toast.success('Contraseña cambiada');
+      this.toast.success(t('profile.passwordChanged'));
     } catch (e) {
       this.toast.error(errorMessage(e));
     }

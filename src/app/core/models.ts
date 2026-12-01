@@ -129,6 +129,8 @@ export interface Trend {
   id: string;
   name: string;
   description: string | null;
+  nameEn?: string | null;
+  descriptionEn?: string | null;
   season: string;
   colors: string[];
   styles: string[];

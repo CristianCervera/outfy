@@ -1,3 +1,5 @@
+import { t } from './i18n/i18n';
+
 function toRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.replace('#', '').padEnd(6, '0'), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -55,41 +57,42 @@ export function pickPixel(canvas: HTMLCanvasElement, x: number, y: number): stri
   return toHex([r / n, g / n, b / n]);
 }
 
+/** [dictionary key (colors.*), reference colour], same palette as the backend. */
 const NAMED: [string, string][] = [
-  ['Negro', '#111111'],
-  ['Gris oscuro', '#4a4a4a'],
-  ['Gris', '#8c8c8c'],
-  ['Gris claro', '#c8c8c8'],
-  ['Blanco', '#f7f7f5'],
-  ['Crudo', '#efe6d2'],
-  ['Beige', '#d8c3a0'],
-  ['Camel', '#b98a4f'],
-  ['Marrón', '#6b4423'],
-  ['Chocolate', '#3f2a1d'],
-  ['Caqui', '#a39b6a'],
-  ['Verde oliva', '#5b6236'],
-  ['Verde militar', '#3f4a2f'],
-  ['Verde', '#2e8b57'],
-  ['Verde menta', '#a8e0c2'],
-  ['Verde botella', '#0f4d32'],
-  ['Turquesa', '#30b5b0'],
-  ['Azul marino', '#1b2a4a'],
-  ['Azul', '#2f5fb3'],
-  ['Azul vaquero', '#4a6b8f'],
-  ['Azul claro', '#9cc3e6'],
-  ['Azul eléctrico', '#1f4fff'],
-  ['Morado', '#5e2b7e'],
-  ['Lila', '#b9a2d6'],
-  ['Rosa', '#e88aa8'],
-  ['Rosa palo', '#e9c2c0'],
-  ['Fucsia', '#d0217a'],
-  ['Rojo', '#c62828'],
-  ['Burdeos', '#6d1a2a'],
-  ['Coral', '#f27a5e'],
-  ['Naranja', '#ef7d1a'],
-  ['Mostaza', '#cf9f2a'],
-  ['Amarillo', '#f2d33b'],
-  ['Teja', '#a8492c'],
+  ['black', '#111111'],
+  ['darkGrey', '#4a4a4a'],
+  ['grey', '#8c8c8c'],
+  ['lightGrey', '#c8c8c8'],
+  ['white', '#f7f7f5'],
+  ['ecru', '#efe6d2'],
+  ['beige', '#d8c3a0'],
+  ['camel', '#b98a4f'],
+  ['brown', '#6b4423'],
+  ['chocolate', '#3f2a1d'],
+  ['khaki', '#a39b6a'],
+  ['olive', '#5b6236'],
+  ['military', '#3f4a2f'],
+  ['green', '#2e8b57'],
+  ['mint', '#a8e0c2'],
+  ['bottleGreen', '#0f4d32'],
+  ['turquoise', '#30b5b0'],
+  ['navy', '#1b2a4a'],
+  ['blue', '#2f5fb3'],
+  ['denim', '#4a6b8f'],
+  ['lightBlue', '#9cc3e6'],
+  ['electricBlue', '#1f4fff'],
+  ['purple', '#5e2b7e'],
+  ['lilac', '#b9a2d6'],
+  ['pink', '#e88aa8'],
+  ['dustyPink', '#e9c2c0'],
+  ['fuchsia', '#d0217a'],
+  ['red', '#c62828'],
+  ['burgundy', '#6d1a2a'],
+  ['coral', '#f27a5e'],
+  ['orange', '#ef7d1a'],
+  ['mustard', '#cf9f2a'],
+  ['yellow', '#f2d33b'],
+  ['terracotta', '#a8492c'],
 ];
 
 function lab(hex: string): [number, number, number] {
@@ -105,8 +108,12 @@ function lab(hex: string): [number, number, number] {
   return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
 }
 
-/** Same naming as the backend, to suggest names while editing. */
+/** Name of the nearest named colour, in the current language. */
 export function colorName(hex: string): string {
+  return t(`colors.${colorKey(hex)}`);
+}
+
+export function colorKey(hex: string): string {
   const l = lab(hex);
   let best = NAMED[0][0];
   let bestD = Infinity;

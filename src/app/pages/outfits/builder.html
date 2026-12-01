@@ -1,16 +1,18 @@
 <div class="page">
   <header class="page-head">
     <div class="row">
-      <a class="btn icon ghost" routerLink="/outfits" aria-label="Volver"
+      <a class="btn icon ghost" routerLink="/outfits" [attr.aria-label]="'common.back' | t"
         ><app-icon name="back"
       /></a>
       <div>
-        <h1>{{ isEdit() ? 'Editar outfit' : 'Crear outfit' }}</h1>
-        <p>Toca las prendas de tu armario para combinarlas.</p>
+        <h1>{{ (isEdit() ? 'builder.editTitle' : 'builder.newTitle') | t }}</h1>
+        <p>{{ 'builder.subtitle' | t }}</p>
       </div>
     </div>
     @if (isEdit()) {
-      <button class="btn danger" (click)="remove()"><app-icon name="trash" />Eliminar</button>
+      <button class="btn danger" (click)="remove()">
+        <app-icon name="trash" />{{ 'common.delete' | t }}
+      </button>
     }
   </header>
 
@@ -18,12 +20,13 @@
     <section class="preview card">
       <div class="board"><app-outfit-board [garments]="selected()" /></div>
       @if (!selected().length) {
-        <p class="muted center">Aún no has elegido ninguna prenda.</p>
+        <p class="muted center">{{ 'builder.nothingYet' | t }}</p>
       }
       @if (evaluation(); as e) {
         <div class="eval">
           <div class="row">
-            <strong>Valoración</strong><span class="spacer"></span><app-score [value]="e.score" />
+            <strong>{{ 'builder.rating' | t }}</strong><span class="spacer"></span
+            ><app-score [value]="e.score" />
           </div>
           @for (r of e.reasons; track r) {
             <p class="small"><app-icon name="check" />{{ r }}</p>
@@ -31,38 +34,38 @@
         </div>
       }
       <label class="field">
-        <span>Nombre</span>
+        <span>{{ 'builder.name' | t }}</span>
         <input
           class="input"
           [ngModel]="name()"
           (ngModelChange)="name.set($event)"
-          placeholder="Ej. Cena del viernes"
+          [placeholder]="'builder.namePlaceholder' | t"
           maxlength="120"
         />
       </label>
       <div class="form-grid">
         <label class="field">
-          <span>Estilo</span>
+          <span>{{ 'builder.style' | t }}</span>
           <select class="input" [ngModel]="style()" (ngModelChange)="style.set($event || null)">
-            <option [ngValue]="null">Sin estilo</option>
+            <option [ngValue]="null">{{ 'builder.noStyle' | t }}</option>
             @for (s of catalog.catalog()?.styles ?? []; track s) {
-              <option [ngValue]="s">{{ styleLabels[s] }}</option>
+              <option [ngValue]="s">{{ styleLabel(s) }}</option>
             }
           </select>
         </label>
         <label class="field">
-          <span>Ocasión</span>
+          <span>{{ 'builder.occasion' | t }}</span>
           <input
             class="input"
             [ngModel]="occasion()"
             (ngModelChange)="occasion.set($event)"
-            placeholder="Trabajo, boda, cita…"
+            [placeholder]="'builder.occasionPlaceholder' | t"
             maxlength="120"
           />
         </label>
       </div>
       <label class="field">
-        <span>Notas</span>
+        <span>{{ 'builder.notes' | t }}</span>
         <textarea
           class="input"
           rows="2"
@@ -72,13 +75,15 @@
         ></textarea>
       </label>
       <button class="btn primary" (click)="save()" [disabled]="saving()">
-        <app-icon name="save" />{{ saving() ? 'Guardando…' : 'Guardar outfit' }}
+        <app-icon name="save" />{{ (saving() ? 'common.saving' : 'builder.save') | t }}
       </button>
     </section>
 
     <section class="wardrobe">
       <div class="chips">
-        <button class="chip" [class.on]="!slotFilter()" (click)="slotFilter.set(null)">Todo</button>
+        <button class="chip" [class.on]="!slotFilter()" (click)="slotFilter.set(null)">
+          {{ 'common.all' | t }}
+        </button>
         @for (s of allSlots(); track s[0]) {
           <button class="chip" [class.on]="slotFilter() === s[0]" (click)="slotFilter.set(s[0])">
             {{ s[1] }}
@@ -107,8 +112,8 @@
         </div>
       } @empty {
         <div class="card empty">
-          <p>Tu armario está vacío.</p>
-          <a class="btn primary" routerLink="/armario/nueva">Añadir prendas</a>
+          <p>{{ 'builder.emptyWardrobe' | t }}</p>
+          <a class="btn primary" routerLink="/armario/nueva">{{ 'builder.addGarments' | t }}</a>
         </div>
       }
     </section>
