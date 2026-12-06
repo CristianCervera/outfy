@@ -164,6 +164,9 @@
       <a class="btn primary" routerLink="/armario/nueva"
         ><app-icon name="camera" />{{ 'wardrobe.addFirst' | t }}</a
       >
+      <a class="btn ghost" routerLink="/outfits/generar"
+        ><app-icon name="sparkles" />{{ 'shops.emptyCta' | t }}</a
+      >
     </div>
   } @else if (!filtered().length) {
     <p class="empty">{{ 'wardrobe.noMatch' | t }}</p>

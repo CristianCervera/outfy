@@ -92,6 +92,14 @@
     }
   </div>
 
+  @if (data(); as d) {
+    <app-inspiration-note
+      [source]="d.source"
+      [preference]="d.fashionPreference"
+      (preferenceChange)="load()"
+    />
+  }
+
   @if (loading()) {
     <div class="skeleton" style="height: 380px"></div>
   } @else if (!current()) {
@@ -128,9 +136,17 @@
         </div>
         <ul class="pieces">
           @for (g of current()!.garments; track g.id) {
-            <li>
-              <span class="swatch" [style.background]="g.colorHex"></span>{{ g.name }}
-              <small class="muted">· {{ categoryLabel(g.category) }}</small>
+            <li [class.suggested]="g.inspiration">
+              <span class="piece">
+                <span class="swatch" [style.background]="g.colorHex"></span>{{ g.name }}
+                <small class="muted">· {{ categoryLabel(g.category) }}</small>
+                @if (g.inspiration) {
+                  <span class="badge accent">{{ 'shops.suggested' | t }}</span>
+                }
+              </span>
+              @if (g.inspiration) {
+                <app-shop-links [garment]="g" />
+              }
             </li>
           }
         </ul>
@@ -152,6 +168,8 @@
         <div class="row actions">
           @if (worn()) {
             <span class="badge ok">{{ 'today.enjoy' | t }}</span>
+          } @else if (hasSuggested()) {
+            <p class="small muted cant">{{ 'shops.cantSave' | t }}</p>
           } @else {
             <button class="btn primary" (click)="wear()" [disabled]="saving()">
               <app-icon name="check" />{{ 'today.wear' | t }}

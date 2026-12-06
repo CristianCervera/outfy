@@ -79,7 +79,12 @@ export class AuthService {
   }
 
   async updateProfile(
-    changes: Partial<Pick<User, 'name' | 'city' | 'latitude' | 'longitude' | 'preferredStyles'>>,
+    changes: Partial<
+      Pick<
+        User,
+        'name' | 'city' | 'latitude' | 'longitude' | 'preferredStyles' | 'fashionPreference'
+      >
+    >,
   ) {
     this.setUser(await firstValueFrom(this.http.patch<User>(`${API}/auth/me`, changes)));
   }

@@ -2,29 +2,49 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { CatalogService } from '../core/data.service';
 import { Garment, Slot } from '../core/models';
 import { GarmentVisual } from './garment-visual';
+import { TranslatePipe } from '../core/i18n/i18n';
 
 /** Lays the garments of an outfit out like a flat lay. */
 @Component({
   selector: 'app-outfit-board',
-  imports: [GarmentVisual],
+  imports: [GarmentVisual, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="board" [class.compact]="compact()">
       <div class="col main">
         @for (g of main(); track g.id) {
-          <app-garment-visual [garment]="g" [mode]="mode()" [backdrop]="false" [title]="g.name" />
+          <app-garment-visual
+            [garment]="g"
+            [mode]="mode()"
+            [backdrop]="false"
+            [class.suggested]="!!g.inspiration"
+            [attr.title]="g.inspiration ? g.name + ' · ' + ('shops.suggestedHint' | t) : g.name"
+            [title]="g.name"
+          />
         }
       </div>
       @if (side().length) {
         <div class="col side">
           @for (g of side(); track g.id) {
-            <app-garment-visual [garment]="g" [mode]="mode()" [backdrop]="false" [title]="g.name" />
+            <app-garment-visual
+              [garment]="g"
+              [mode]="mode()"
+              [backdrop]="false"
+              [class.suggested]="!!g.inspiration"
+              [attr.title]="g.inspiration ? g.name + ' · ' + ('shops.suggestedHint' | t) : g.name"
+              [title]="g.name"
+            />
           }
         </div>
       }
     </div>
   `,
   styles: `
+    app-garment-visual.suggested {
+      outline: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+      outline-offset: -4px;
+      border-radius: 12px;
+    }
     .board {
       display: flex;
       gap: 8px;

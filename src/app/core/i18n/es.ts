@@ -618,6 +618,31 @@ export const es = {
     viewCutout: 'Sin fondo',
     viewArt: 'Ilustración',
   },
+  shops: {
+    searchIn: 'Buscar en {shop}',
+    haveIt: 'Ya tengo una',
+    added: 'En tu armario',
+    addedToast: '«{name}» añadida a tu armario',
+    suggested: 'Sugerida',
+    suggestedHint: 'Prenda sugerida de tiendas',
+    emptyTitle: 'Outfits con ropa de tiendas online',
+    emptyText:
+      'Aún no tienes prendas registradas, así que te proponemos outfits con prendas que puedes encontrar en tiendas. Añade tu ropa para recibir recomendaciones con lo que ya tienes.',
+    mixedTitle: 'Completado con prendas de tiendas',
+    mixedText:
+      'Te faltan algunos tipos de prenda en tu armario: los hemos completado con sugerencias que puedes encontrar en tiendas online.',
+    whoFor: '¿Qué ropa te sugerimos?',
+    women: 'Mujer',
+    men: 'Hombre',
+    any: 'Sin preferencia',
+    addMine: 'Añadir mi ropa',
+    cantSave: 'Este outfit incluye prendas sugeridas. Añádelas a tu armario para guardarlo.',
+    whereToBuy: 'Dónde encontrarla',
+    seeShops: 'Ver prendas en tiendas',
+    emptyCta: 'Ver outfits con ropa de tiendas',
+    preference: 'Ropa sugerida',
+    preferenceHint: 'Cuando te falten prendas, te sugerimos ropa de tiendas online de este tipo.',
+  },
 };
 
 export type Dictionary = typeof es;

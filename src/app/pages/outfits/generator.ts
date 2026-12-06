@@ -22,6 +22,8 @@ import { GarmentVisual } from '../../shared/garment-visual';
 import { Icon } from '../../shared/icon';
 import { OutfitBoard } from '../../shared/outfit-board';
 import { ScoreBadge } from '../../shared/score-badge';
+import { InspirationNote } from '../../shared/inspiration-note';
+import { ShopLinks } from '../../shared/shop-links';
 
 const STYLE_ICONS: Record<string, [string, string]> = {
   casual: ['tshirt', '#9cc3e6'],
@@ -49,6 +51,8 @@ type WeatherMode = 'auto' | 'manual' | 'none';
     GarmentVisual,
     GarmentArt,
     TranslatePipe,
+    InspirationNote,
+    ShopLinks,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './generator.html',
@@ -93,6 +97,11 @@ export class GeneratorPage {
       const id = this.include();
       if (id) this.includeIds.set([id]);
     });
+  }
+
+  /** Garments of a suggestion that come from shops, not from the wardrobe. */
+  suggestedIn(s: Suggestion) {
+    return s.garments.filter((g) => g.inspiration);
   }
 
   toggleInclude(id: string) {

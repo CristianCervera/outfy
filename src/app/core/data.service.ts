@@ -50,6 +50,10 @@ export class CatalogService {
 @Injectable({ providedIn: 'root' })
 export class GarmentsApi {
   private readonly http = inject(HttpClient);
+  /** Adds a suggested catalogue garment to the wardrobe. */
+  fromInspiration(id: string) {
+    return firstValueFrom(this.http.post<Garment>(`${API}/garments/from-inspiration`, { id }));
+  }
   list(filters: Record<string, unknown> = {}) {
     return firstValueFrom(this.http.get<Garment[]>(`${API}/garments`, { params: params(filters) }));
   }

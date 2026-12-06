@@ -12,6 +12,8 @@ import { ToastService } from '../../core/toast.service';
 import { Icon } from '../../shared/icon';
 import { OutfitBoard } from '../../shared/outfit-board';
 import { ScoreBadge } from '../../shared/score-badge';
+import { InspirationNote } from '../../shared/inspiration-note';
+import { ShopLinks } from '../../shared/shop-links';
 
 @Component({
   selector: 'app-today',
@@ -24,6 +26,8 @@ import { ScoreBadge } from '../../shared/score-badge';
     OutfitBoard,
     ScoreBadge,
     TranslatePipe,
+    InspirationNote,
+    ShopLinks,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.html',
@@ -48,6 +52,10 @@ export class TodayPage {
   protected readonly saving = signal(false);
   protected readonly worn = signal(false);
 
+  /** The outfit shown includes garments the user doesn't own yet. */
+  protected readonly hasSuggested = computed(
+    () => !!this.current()?.garments.some((g) => g.inspiration),
+  );
   protected readonly options = computed(() => {
     const d = this.data();
     return d?.outfit ? [d.outfit, ...d.alternatives] : [];

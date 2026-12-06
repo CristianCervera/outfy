@@ -124,6 +124,11 @@
           <app-icon name="refresh" />{{ 'generator.others' | t }}
         </button>
       </div>
+      <app-inspiration-note
+        [source]="r.source"
+        [preference]="r.fashionPreference"
+        (preferenceChange)="generate()"
+      />
       @if (r.context.weatherError && weatherMode() === 'auto') {
         <p class="small muted">
           {{ 'generator.seasonFallback' | t: { error: r.context.weatherError } }}
@@ -139,7 +144,7 @@
           <a class="btn primary" routerLink="/armario/nueva">{{ 'generator.addGarments' | t }}</a>
         </div>
       } @else {
-        @if (r.missing.length) {
+        @if (r.missing.length && r.source === 'wardrobe') {
           <p class="notice small">{{ r.missing.join(' · ') }}</p>
         }
         <div class="results">
@@ -156,6 +161,20 @@
                   <li><app-icon name="check" />{{ reason }}</li>
                 }
               </ul>
+              @if (suggestedIn(s).length) {
+                <div class="suggested">
+                  <p class="label">{{ 'shops.whereToBuy' | t }}</p>
+                  @for (g of suggestedIn(s); track g.id) {
+                    <div class="piece">
+                      <span
+                        ><span class="swatch" [style.background]="g.colorHex"></span
+                        >{{ g.name }}</span
+                      >
+                      <app-shop-links [garment]="g" />
+                    </div>
+                  }
+                </div>
+              }
               <div class="row">
                 <span class="small muted">{{
                   'generator.garmentsCount' | t: { n: s.garments.length }
@@ -163,6 +182,10 @@
                 <span class="spacer"></span>
                 @if (savedIdx().has($index)) {
                   <span class="badge ok">{{ 'generator.saved' | t }}</span>
+                } @else if (suggestedIn(s).length) {
+                  <span class="small muted" [title]="'shops.cantSave' | t">{{
+                    'shops.suggestedHint' | t
+                  }}</span>
                 } @else {
                   <button class="btn sm primary" (click)="save(s, $index)">
                     <app-icon name="save" />{{ 'generator.save' | t }}

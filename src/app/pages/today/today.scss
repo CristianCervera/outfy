@@ -227,3 +227,22 @@
   border: 2px solid var(--surface);
   margin-right: -8px;
 }
+
+.pieces li {
+  display: grid;
+  gap: 6px;
+}
+.pieces .piece {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pieces li.suggested {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+}
+.cant {
+  flex-basis: 100%;
+}

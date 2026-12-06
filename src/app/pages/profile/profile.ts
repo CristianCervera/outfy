@@ -65,6 +65,22 @@ import { Icon } from '../../shared/icon';
         <div><app-lang-switch /></div>
       </section>
 
+      <section class="card stack">
+        <h2>{{ 'shops.preference' | t }}</h2>
+        <p class="muted small">{{ 'shops.preferenceHint' | t }}</p>
+        <div class="chips">
+          @for (p of fashionOptions; track p) {
+            <button
+              class="chip"
+              [class.on]="auth.user()?.fashionPreference === p"
+              (click)="setFashion(p)"
+            >
+              {{ 'shops.' + p | t }}
+            </button>
+          }
+        </div>
+      </section>
+
       <app-install-card />
 
       <section class="card stack">
@@ -202,6 +218,17 @@ export class ProfilePage {
 
   placeLabel(p: Place) {
     return [p.region, p.country].filter(Boolean).join(', ');
+  }
+
+  protected readonly fashionOptions = ['women', 'men', 'any'] as const;
+
+  async setFashion(value: 'women' | 'men' | 'any') {
+    try {
+      await this.auth.updateProfile({ fashionPreference: value });
+      this.toast.success(t('profile.updated'));
+    } catch (e) {
+      this.toast.error(errorMessage(e));
+    }
   }
 
   toggleStyle(s: string) {

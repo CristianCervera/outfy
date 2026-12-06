@@ -1,4 +1,5 @@
 export type Role = 'ADMIN' | 'USER';
+export type FashionPreference = 'women' | 'men' | 'any';
 export type Slot = 'top' | 'mid' | 'outer' | 'bottom' | 'onepiece' | 'shoes' | 'accessory';
 
 export interface User {
@@ -11,6 +12,7 @@ export interface User {
   latitude: number | null;
   longitude: number | null;
   preferredStyles: string[];
+  fashionPreference: FashionPreference | null;
   lastLoginAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -65,6 +67,10 @@ export interface Garment {
   cutoutUrl: string | null;
   cutoutThumbUrl: string | null;
   favorite: boolean;
+  /** A suggested garment from the catalogue (not in the user's wardrobe). */
+  inspiration?: boolean;
+  /** Search text for online shops, for suggested garments. */
+  shopQuery?: string;
   timesWorn: number;
   lastWornAt: string | null;
   createdAt: string;
@@ -166,8 +172,13 @@ export interface RecommendationContext {
   trends: Trend[];
 }
 
+/** Where the garments of the suggestions come from. */
+export type OutfitSource = 'wardrobe' | 'mixed' | 'inspiration';
+
 export interface GenerateResult {
   context: RecommendationContext;
+  source: OutfitSource;
+  fashionPreference: FashionPreference | null;
   missing: string[];
   suggestions: Suggestion[];
 }
@@ -175,6 +186,8 @@ export interface GenerateResult {
 export interface TodayResult extends RecommendationContext {
   tips: string[];
   missing: string[];
+  source: OutfitSource;
+  fashionPreference: FashionPreference | null;
   outfit: Suggestion | null;
   alternatives: Suggestion[];
 }
