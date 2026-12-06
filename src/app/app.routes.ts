@@ -38,6 +38,12 @@ export const routes: Routes = [
       },
       {
         path: 'armario/:id',
+        loadComponent: () =>
+          import('./pages/wardrobe/garment-detail').then((m) => m.GarmentDetailPage),
+        title: 'titles.garment',
+      },
+      {
+        path: 'armario/:id/editar',
         loadComponent: () => import('./pages/wardrobe/garment-form').then((m) => m.GarmentFormPage),
         title: 'titles.editGarment',
       },

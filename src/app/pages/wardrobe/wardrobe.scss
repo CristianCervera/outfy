@@ -1,0 +1,360 @@
+.overview {
+  display: grid;
+  gap: 22px;
+  padding: 20px 22px;
+}
+@media (min-width: 1000px) {
+  .overview {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+  }
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+.stat {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+.stat strong.display {
+  font-size: 2.2rem;
+  line-height: 1.05;
+}
+.stat.wide {
+  grid-column: 1 / -1;
+}
+.most {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  margin-top: 4px;
+}
+.most app-garment-visual {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+}
+.most span {
+  display: grid;
+  line-height: 1.25;
+  min-width: 0;
+}
+.most strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-block {
+  display: grid;
+  gap: 10px;
+}
+.palette {
+  display: flex;
+  height: 30px;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--line);
+  gap: 2px;
+}
+.segment {
+  min-width: 10px;
+  flex-basis: 0;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition:
+    opacity 0.2s,
+    flex-grow 0.3s;
+}
+.segment.dim {
+  opacity: 0.25;
+}
+.segment.on {
+  box-shadow: inset 0 0 0 2px var(--bg);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+  padding: 2px 0;
+  cursor: pointer;
+}
+.legend-item.on {
+  color: var(--ink);
+  font-weight: 700;
+}
+.link {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  font-weight: 650;
+  cursor: pointer;
+  padding: 0;
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  max-width: 380px;
+}
+.search app-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-3);
+}
+.search .input {
+  padding-left: 40px;
+  border-radius: 999px;
+}
+.controls {
+  gap: 8px;
+}
+.select .input {
+  width: auto;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.toggle {
+  display: inline-flex;
+  background: var(--surface-2);
+  padding: 3px;
+  border-radius: 999px;
+}
+.toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.toggle button app-icon {
+  width: 16px;
+  height: 16px;
+}
+.toggle button.on {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.slots {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.slots .chip {
+  white-space: nowrap;
+}
+.count {
+  opacity: 0.6;
+  font-weight: 500;
+}
+
+/* Closet: one shelf per kind of garment, scrolling sideways like a rail. */
+.shelf {
+  display: grid;
+  gap: 12px;
+}
+.shelf-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.shelf-head h2 {
+  font-size: 1.45rem;
+}
+.shelf-head .btn app-icon {
+  width: 16px;
+  height: 16px;
+}
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 180px);
+  gap: 14px;
+  overflow-x: auto;
+  padding: 2px 2px 14px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.rail .product {
+  scroll-snap-align: start;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+}
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+  }
+}
+
+/* Product card: studio shot, then name, brand/type, colours and wear count. */
+.product {
+  display: grid;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.product-media {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+.product-media app-garment-visual {
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+}
+.product:hover .product-media {
+  transform: translateY(-2px);
+  box-shadow: var(--glass-shadow, var(--shadow));
+}
+.tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.fav {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 0;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--ink-3);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.product:hover .fav,
+.fav.on,
+.fav:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .fav {
+    opacity: 1;
+  }
+}
+.fav.on {
+  color: var(--highlight);
+}
+.fav.on app-icon {
+  fill: currentColor;
+}
+.product-info {
+  display: grid;
+  gap: 1px;
+  padding: 0 2px;
+  min-width: 0;
+}
+.name {
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meta {
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.swatches {
+  display: flex;
+  gap: 4px;
+}
+.worn {
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .stats {
+    gap: 12px;
+  }
+  .stat .eyebrow {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+  .stat strong.display {
+    font-size: 1.9rem;
+  }
+  .shelf-head h2 {
+    font-size: 1.2rem;
+    white-space: nowrap;
+  }
+  .shelf-head .muted {
+    white-space: nowrap;
+  }
+  .rail {
+    grid-auto-columns: 46%;
+  }
+}

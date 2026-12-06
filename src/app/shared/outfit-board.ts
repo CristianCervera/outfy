@@ -12,13 +12,13 @@ import { GarmentVisual } from './garment-visual';
     <div class="board" [class.compact]="compact()">
       <div class="col main">
         @for (g of main(); track g.id) {
-          <app-garment-visual [garment]="g" [mode]="mode()" [title]="g.name" />
+          <app-garment-visual [garment]="g" [mode]="mode()" [backdrop]="false" [title]="g.name" />
         }
       </div>
       @if (side().length) {
         <div class="col side">
           @for (g of side(); track g.id) {
-            <app-garment-visual [garment]="g" [mode]="mode()" [title]="g.name" />
+            <app-garment-visual [garment]="g" [mode]="mode()" [backdrop]="false" [title]="g.name" />
           }
         </div>
       }
@@ -63,7 +63,7 @@ import { GarmentVisual } from './garment-visual';
 export class OutfitBoard {
   private readonly catalog = inject(CatalogService);
   readonly garments = input.required<Garment[]>();
-  readonly mode = input<'art' | 'photo'>('art');
+  readonly mode = input<'art' | 'photo'>('photo');
   readonly compact = input(false);
 
   private readonly slotOf = (g: Garment): Slot => this.catalog.category(g.category)?.slot ?? 'top';

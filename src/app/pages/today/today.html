@@ -110,11 +110,11 @@
       <div class="board-wrap">
         <app-outfit-board [garments]="current()!.garments" [mode]="view()" />
         <div class="toggle">
-          <button [class.on]="view() === 'art'" (click)="view.set('art')">
-            {{ 'common.art' | t }}
-          </button>
           <button [class.on]="view() === 'photo'" (click)="view.set('photo')">
             {{ 'common.photos' | t }}
+          </button>
+          <button [class.on]="view() === 'art'" (click)="view.set('art')">
+            {{ 'common.art' | t }}
           </button>
         </div>
       </div>

@@ -1,0 +1,233 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">{{ 'wardrobe.eyebrow' | t }}</p>
+      <h1>{{ 'wardrobe.title' | t }}</h1>
+    </div>
+    <div class="row">
+      <a class="btn ghost" routerLink="/outfits/nuevo"
+        ><app-icon name="layers" />{{ 'wardrobe.createOutfit' | t }}</a
+      >
+      <a class="btn primary" routerLink="/armario/nueva"
+        ><app-icon name="camera" />{{ 'wardrobe.addGarment' | t }}</a
+      >
+    </div>
+  </header>
+
+  @if (!loading() && garments().length) {
+    <section class="overview card">
+      <div class="stats">
+        <div class="stat">
+          <span class="eyebrow">{{ 'wardrobe.statGarments' | t }}</span>
+          <strong class="display">{{ stats().total }}</strong>
+        </div>
+        <div class="stat">
+          <span class="eyebrow">{{ 'wardrobe.statFavorites' | t }}</span>
+          <strong class="display">{{ stats().favorites }}</strong>
+        </div>
+        <div class="stat">
+          <span class="eyebrow">{{ 'wardrobe.statNeverWorn' | t }}</span>
+          <strong class="display">{{ stats().neverWorn }}</strong>
+        </div>
+        <div class="stat wide">
+          <span class="eyebrow">{{ 'wardrobe.statMostWorn' | t }}</span>
+          @if (stats().mostWorn; as g) {
+            <a class="most" [routerLink]="['/armario', g.id]">
+              <app-garment-visual [garment]="g" [mode]="prefs().visual" />
+              <span>
+                <strong>{{ g.name }}</strong>
+                <small class="muted">{{ 'wardrobe.timesWorn' | t: { n: g.timesWorn } }}</small>
+              </span>
+            </a>
+          } @else {
+            <strong class="display">{{ 'wardrobe.noneYet' | t }}</strong>
+          }
+        </div>
+      </div>
+
+      <div class="palette-block">
+        <div class="row">
+          <span class="eyebrow">{{ 'wardrobe.palette' | t }}</span>
+          <span class="spacer"></span>
+          @if (color()) {
+            <button class="link small" (click)="color.set(null)">
+              {{ 'wardrobe.clearColor' | t }}
+            </button>
+          } @else {
+            <span class="muted small">{{ 'wardrobe.paletteHint' | t }}</span>
+          }
+        </div>
+        <div class="palette" role="group" [attr.aria-label]="'wardrobe.palette' | t">
+          @for (c of palette(); track c.key) {
+            <button
+              class="segment"
+              [class.on]="color() === c.key"
+              [class.dim]="color() && color() !== c.key"
+              [style.flex-grow]="c.share"
+              [style.background]="c.hex"
+              [title]="colorName(c.hex) + ' · ' + c.count"
+              [attr.aria-pressed]="color() === c.key"
+              (click)="toggleColor(c.key)"
+            ></button>
+          }
+        </div>
+        <div class="legend">
+          @for (c of palette().slice(0, 6); track c.key) {
+            <button class="legend-item" [class.on]="color() === c.key" (click)="toggleColor(c.key)">
+              <span class="swatch" [style.background]="c.hex"></span>{{ colorName(c.hex) }}
+              <small class="muted">{{ c.count }}</small>
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <label class="search">
+        <app-icon name="search" />
+        <input
+          class="input"
+          type="search"
+          [placeholder]="'wardrobe.search' | t"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+        />
+      </label>
+      <div class="row controls">
+        <button
+          class="chip"
+          [class.on]="onlyFavorites()"
+          (click)="onlyFavorites.set(!onlyFavorites())"
+        >
+          <app-icon name="heart" />{{ 'common.favorites' | t }}
+        </button>
+        <label class="select">
+          <span class="sr-only">{{ 'wardrobe.sort' | t }}</span>
+          <select class="input" [ngModel]="prefs().sort" (ngModelChange)="setPref('sort', $event)">
+            <option value="recent">{{ 'wardrobe.sortRecent' | t }}</option>
+            <option value="worn">{{ 'wardrobe.sortWorn' | t }}</option>
+            <option value="name">{{ 'wardrobe.sortName' | t }}</option>
+            <option value="color">{{ 'wardrobe.sortColor' | t }}</option>
+            <option value="type">{{ 'wardrobe.sortType' | t }}</option>
+          </select>
+        </label>
+        <div class="toggle" role="group" [attr.aria-label]="'common.view' | t">
+          <button [class.on]="prefs().layout === 'closet'" (click)="setPref('layout', 'closet')">
+            <app-icon name="hanger" />{{ 'wardrobe.viewCloset' | t }}
+          </button>
+          <button [class.on]="prefs().layout === 'grid'" (click)="setPref('layout', 'grid')">
+            <app-icon name="dashboard" />{{ 'wardrobe.viewGrid' | t }}
+          </button>
+        </div>
+        <div class="toggle" role="group">
+          <button [class.on]="prefs().visual === 'photo'" (click)="setPref('visual', 'photo')">
+            {{ 'common.photos' | t }}
+          </button>
+          <button [class.on]="prefs().visual === 'art'" (click)="setPref('visual', 'art')">
+            {{ 'common.art' | t }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @if (prefs().layout === 'grid') {
+      <div class="chips slots">
+        <button class="chip" [class.on]="slot() === null" (click)="slot.set(null)">
+          {{ 'common.all' | t }} <span class="count">{{ garments().length }}</span>
+        </button>
+        @for (s of slots(); track s.code) {
+          <button class="chip" [class.on]="slot() === s.code" (click)="slot.set(s.code)">
+            {{ s.label }} <span class="count">{{ s.count }}</span>
+          </button>
+        }
+      </div>
+    }
+
+    @if (filtered().length !== garments().length) {
+      <p class="muted small">
+        {{ 'wardrobe.matches' | t: { n: filtered().length, total: garments().length } }}
+      </p>
+    }
+  }
+
+  @if (loading()) {
+    <div class="grid">
+      @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+        <div class="skeleton" style="aspect-ratio: 0.78"></div>
+      }
+    </div>
+  } @else if (!garments().length) {
+    <div class="card empty">
+      <app-icon name="hanger" />
+      <h2 class="display">{{ 'wardrobe.emptyTitle' | t }}</h2>
+      <p>{{ 'wardrobe.emptyText' | t }}</p>
+      <a class="btn primary" routerLink="/armario/nueva"
+        ><app-icon name="camera" />{{ 'wardrobe.addFirst' | t }}</a
+      >
+    </div>
+  } @else if (!filtered().length) {
+    <p class="empty">{{ 'wardrobe.noMatch' | t }}</p>
+  } @else if (prefs().layout === 'closet') {
+    @for (shelf of shelves(); track shelf.code) {
+      <section class="shelf">
+        <header class="shelf-head">
+          <h2 class="display">{{ shelf.label }}</h2>
+          <span class="muted small">{{ 'wardrobe.inShelf' | t: { n: shelf.items.length } }}</span>
+          <span class="spacer"></span>
+          <button class="btn sm ghost" (click)="openShelf(shelf.code)">
+            {{ 'wardrobe.seeAll' | t }}<app-icon name="next" />
+          </button>
+        </header>
+        <div class="rail">
+          @for (g of shelf.items; track g.id) {
+            <ng-container *ngTemplateOutlet="card; context: { $implicit: g }" />
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="grid">
+      @for (g of filtered(); track g.id) {
+        <ng-container *ngTemplateOutlet="card; context: { $implicit: g }" />
+      }
+    </div>
+  }
+</div>
+
+<ng-template #card let-g>
+  <a class="product" [routerLink]="['/armario', g.id]">
+    <div class="product-media">
+      <app-garment-visual [garment]="g" [mode]="prefs().visual" />
+      @if (isNew(g)) {
+        <span class="tag">{{ 'wardrobe.new' | t }}</span>
+      }
+      <button
+        class="fav"
+        [class.on]="g.favorite"
+        (click)="toggleFavorite(g, $event)"
+        [attr.aria-label]="(g.favorite ? 'wardrobe.unfavorite' : 'wardrobe.favorite') | t"
+      >
+        <app-icon name="heart" />
+      </button>
+    </div>
+    <div class="product-info">
+      <strong class="name">{{ g.name }}</strong>
+      <span class="meta">{{ g.brand || categoryLabel(g.category) }}</span>
+      <span class="foot">
+        <span class="swatches">
+          <span
+            class="swatch"
+            [style.background]="g.colorHex"
+            [title]="colorName(g.colorHex)"
+          ></span>
+          @if (g.secondaryColorHex) {
+            <span class="swatch" [style.background]="g.secondaryColorHex"></span>
+          }
+        </span>
+        <span class="worn">{{
+          g.timesWorn ? ('wardrobe.wornCount' | t: { n: g.timesWorn }) : ('wardrobe.never' | t)
+        }}</span>
+      </span>
+    </div>
+  </a>
+</ng-template>

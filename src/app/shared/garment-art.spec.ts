@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { GarmentArt } from './garment-art';
-import { SHAPES } from './garment-shapes';
+import { MATERIALS, SHAPES } from './garment-shapes';
 
 describe('GarmentArt', () => {
   it('draws the garment in its colour', async () => {
@@ -8,8 +8,8 @@ describe('GarmentArt', () => {
     fixture.componentRef.setInput('category', 'sweater');
     fixture.componentRef.setInput('color', '#7b2134');
     await fixture.whenStable();
-    const path = (fixture.nativeElement as HTMLElement).querySelector('path');
-    expect(path?.getAttribute('fill')).toBe('#7b2134');
+    const fabric = (fixture.nativeElement as HTMLElement).querySelector('g[filter] path');
+    expect(fabric?.getAttribute('fill')).toBe('#7b2134');
   });
 
   it('uses a pattern fill for striped garments', async () => {
@@ -19,7 +19,11 @@ describe('GarmentArt', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('pattern')).not.toBeNull();
-    expect(el.querySelector('path')?.getAttribute('fill')).toMatch(/^url\(#gp-/);
+    expect(el.querySelector('g[filter] path')?.getAttribute('fill')).toMatch(/^url\(#gp-/);
+  });
+
+  it('gives every category a material, so the fabric texture applies', () => {
+    for (const code of Object.keys(SHAPES)) expect(MATERIALS[code], code).toBeDefined();
   });
 
   it('has a drawing for every category in the catalog', () => {

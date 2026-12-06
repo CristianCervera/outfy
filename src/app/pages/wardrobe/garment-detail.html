@@ -1,0 +1,194 @@
+<div class="page">
+  <a class="back" routerLink="/armario"><app-icon name="back" />{{ 'garment.back' | t }}</a>
+
+  @if (garment(); as g) {
+    <div class="layout">
+      <section class="media">
+        <div class="stage" [class.full]="shown() === 'photo'">
+          @switch (shown()) {
+            @case ('cutout') {
+              <img class="cut" [src]="g.cutoutUrl" [alt]="g.name" />
+            }
+            @case ('photo') {
+              <img class="photo" [src]="g.imageUrl" [alt]="g.name" />
+            }
+            @default {
+              <app-garment-art
+                [category]="g.category"
+                [color]="g.colorHex"
+                [secondary]="g.secondaryColorHex"
+                [pattern]="g.pattern"
+                [label]="g.name"
+              />
+            }
+          }
+        </div>
+        @if (views().length > 1) {
+          <div class="toggle views" role="group">
+            @for (v of views(); track v) {
+              <button [class.on]="shown() === v" (click)="view.set(v)">
+                {{
+                  (v === 'cutout'
+                    ? 'garment.viewCutout'
+                    : v === 'photo'
+                      ? 'garment.viewPhoto'
+                      : 'garment.viewArt'
+                  ) | t
+                }}
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="info">
+        <div class="title">
+          <p class="eyebrow">{{ g.brand || category() }}</p>
+          <h1>{{ g.name }}</h1>
+          @if (g.brand) {
+            <p class="muted">{{ category() }}</p>
+          }
+        </div>
+
+        <div class="actions">
+          <a class="btn primary" [routerLink]="['/armario', g.id, 'editar']"
+            ><app-icon name="edit" />{{ 'garment.edit' | t }}</a
+          >
+          <a class="btn ghost" routerLink="/outfits/generar" [queryParams]="{ include: g.id }"
+            ><app-icon name="sparkles" />{{ 'garment.createOutfits' | t }}</a
+          >
+          <button
+            class="btn icon ghost fav"
+            [class.on]="g.favorite"
+            (click)="toggleFavorite()"
+            [attr.aria-label]="(g.favorite ? 'garment.favorite' : 'garment.addFavorite') | t"
+            [title]="(g.favorite ? 'garment.favorite' : 'garment.addFavorite') | t"
+          >
+            <app-icon name="heart" />
+          </button>
+        </div>
+
+        <div class="block">
+          <p class="eyebrow">{{ 'garment.colors' | t }}</p>
+          <div class="colors">
+            @for (hex of g.palette.length ? g.palette : [g.colorHex]; track hex) {
+              <span class="color-chip" [class.main]="hex === g.colorHex">
+                <span class="dot" [style.background]="hex"></span>{{ colorName(hex) }}
+              </span>
+            }
+          </div>
+        </div>
+
+        <dl class="specs">
+          <div>
+            <dt>{{ 'garment.type' | t }}</dt>
+            <dd>{{ category() }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'garment.pattern' | t }}</dt>
+            <dd>{{ patternLabel(g.pattern) }}</dd>
+          </div>
+          @if (g.brand) {
+            <div>
+              <dt>{{ 'garment.brand' | t }}</dt>
+              <dd>{{ g.brand }}</dd>
+            </div>
+          }
+          @if (g.waterproof) {
+            <div>
+              <dt>{{ 'garment.waterproof' | t }}</dt>
+              <dd>{{ 'garment.yes' | t }}</dd>
+            </div>
+          }
+        </dl>
+
+        <div class="block meters">
+          <div class="meter">
+            <span>{{ 'garment.warmth' | t }}</span>
+            <span class="bar"><i [style.width]="meter(g.warmth, 5)"></i></span>
+            <small>{{ warmthLabel(g.warmth) }}</small>
+          </div>
+          <div class="meter">
+            <span>{{ 'garment.formality' | t }}</span>
+            <span class="bar"><i [style.width]="meter(g.formality, 5)"></i></span>
+            <small>{{ formalityLabel(g.formality) }}</small>
+          </div>
+        </div>
+
+        <div class="block">
+          <p class="eyebrow">{{ 'garment.styles' | t }}</p>
+          <div class="chips">
+            @for (s of g.styles; track s) {
+              <span class="chip static">{{ styleLabel(s) }}</span>
+            }
+          </div>
+        </div>
+        <div class="block">
+          <p class="eyebrow">{{ 'garment.seasons' | t }}</p>
+          <div class="chips">
+            @for (s of g.seasons; track s) {
+              <span class="chip static">{{ seasonLabel(s) }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="block usage">
+          <p class="eyebrow">{{ 'garment.usage' | t }}</p>
+          <div class="usage-grid">
+            <div>
+              <strong class="display">{{ g.timesWorn }}</strong><span>{{
+                'garment.worn' | t
+              }}</span>
+            </div>
+            <div>
+              <strong>{{
+                g.lastWornAt
+                  ? (g.lastWornAt | date: ('garment.dateFormat' | t))
+                  : ('garment.neverWorn' | t)
+              }}</strong>
+              <span>{{ 'garment.lastWorn' | t }}</span>
+            </div>
+            <div>
+              <strong>{{ g.createdAt | date: ('garment.dateFormat' | t) }}</strong><span>{{
+                'garment.added' | t
+              }}</span>
+            </div>
+          </div>
+        </div>
+
+        @if (g.notes) {
+          <div class="block">
+            <p class="eyebrow">{{ 'garment.notes' | t }}</p>
+            <p>{{ g.notes }}</p>
+          </div>
+        }
+
+        <button class="btn sm danger remove" (click)="remove()">
+          <app-icon name="trash" />{{ 'garment.delete' | t }}
+        </button>
+      </section>
+    </div>
+
+    <section class="stack">
+      <h2 class="display section-title">
+        {{
+          outfits().length
+            ? ('garment.inOutfits' | t: { n: outfits().length })
+            : ('garment.inNoOutfits' | t)
+        }}
+      </h2>
+      @if (outfits().length) {
+        <div class="outfits">
+          @for (o of outfits(); track o.id) {
+            <a class="outfit card flat" [routerLink]="['/outfits', o.id]">
+              <app-outfit-board [garments]="o.garments" [compact]="true" />
+              <strong>{{ o.name }}</strong>
+            </a>
+          }
+        </div>
+      }
+    </section>
+  } @else {
+    <div class="skeleton" style="height: 520px"></div>
+  }
+</div>

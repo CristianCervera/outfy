@@ -61,6 +61,9 @@ export interface Garment {
   notes: string | null;
   imageUrl: string | null;
   thumbUrl: string | null;
+  /** Photo with the background removed (transparent), when available. */
+  cutoutUrl: string | null;
+  cutoutThumbUrl: string | null;
   favorite: boolean;
   timesWorn: number;
   lastWornAt: string | null;
@@ -68,12 +71,24 @@ export interface Garment {
 }
 
 export type GarmentInput = Partial<
-  Omit<Garment, 'id' | 'colorName' | 'thumbUrl' | 'timesWorn' | 'lastWornAt' | 'createdAt'>
->;
+  Omit<
+    Garment,
+    | 'id'
+    | 'colorName'
+    | 'thumbUrl'
+    | 'cutoutUrl'
+    | 'cutoutThumbUrl'
+    | 'timesWorn'
+    | 'lastWornAt'
+    | 'createdAt'
+  >
+> & { useCutout?: boolean };
 
 export interface PhotoAnalysis {
   imageUrl: string;
   thumbUrl: string;
+  cutoutUrl: string | null;
+  cutoutThumbUrl: string | null;
   analysis: {
     primary: string;
     primaryName: string;

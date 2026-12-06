@@ -43,7 +43,7 @@ export class TodayPage {
   protected readonly manualTemp = signal<number | null>(null);
   protected readonly coords = signal<{ lat: number; lon: number } | null>(null);
   protected readonly locating = signal(false);
-  protected readonly view = signal<'art' | 'photo'>('art');
+  protected readonly view = signal<'art' | 'photo'>('photo');
   protected readonly current = signal<Suggestion | null>(null);
   protected readonly saving = signal(false);
   protected readonly worn = signal(false);

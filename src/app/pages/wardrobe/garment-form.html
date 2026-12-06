@@ -1,7 +1,10 @@
 <div class="page">
   <header class="page-head">
     <div class="row">
-      <a class="btn icon ghost" routerLink="/armario" [attr.aria-label]="'common.back' | t"
+      <a
+        class="btn icon ghost"
+        [routerLink]="isEdit() ? ['/armario', id()] : '/armario'"
+        [attr.aria-label]="'common.back' | t"
         ><app-icon name="back"
       /></a>
       <div>
@@ -41,7 +44,7 @@
       </div>
       <h2>{{ 'garmentForm.howTitle' | t }}</h2>
       <p class="muted">
-        {{ 'garmentForm.howTip' | t }}
+        {{ 'garmentForm.contrastTip' | t }}
       </p>
       <div class="capture-actions">
         <button class="btn primary" (click)="camera.click()">
@@ -61,14 +64,18 @@
     <div class="layout">
       <!-- Preview column -->
       <section class="preview">
-        <div class="card drawing" [style.--tint]="colorHex()">
-          <app-garment-art
-            [category]="category()"
-            [color]="colorHex()"
-            [secondary]="secondaryColorHex()"
-            [pattern]="pattern()"
-            [label]="name()"
-          />
+        <div class="card drawing" [class.studio]="showCutout()" [style.--tint]="colorHex()">
+          @if (showCutout()) {
+            <img class="cutout" [src]="cutoutUrl()" [alt]="name()" />
+          } @else {
+            <app-garment-art
+              [category]="category()"
+              [color]="colorHex()"
+              [secondary]="secondaryColorHex()"
+              [pattern]="pattern()"
+              [label]="name()"
+            />
+          }
           <div class="drawing-caption">
             <span class="swatch" [style.background]="colorHex()"></span>
             <strong>{{ currentColorName() }}</strong>
@@ -108,6 +115,21 @@
                 <app-icon name="trash" />{{ 'garmentForm.removePhoto' | t }}
               </button>
             </div>
+            @if (cutoutUrl()) {
+              <label class="cutout-toggle">
+                <input
+                  type="checkbox"
+                  [ngModel]="useCutout()"
+                  (ngModelChange)="useCutout.set($event)"
+                />
+                <span>
+                  <strong>{{ 'garmentForm.removeBg' | t }}</strong>
+                  <small class="muted">{{ 'garmentForm.removeBgHint' | t }}</small>
+                </span>
+              </label>
+            } @else if (analysis() && !uploading()) {
+              <p class="notice small">{{ 'garmentForm.noCutout' | t }}</p>
+            }
           } @else {
             <p class="muted small">{{ 'garmentForm.noPhoto' | t }}</p>
             <div class="row">

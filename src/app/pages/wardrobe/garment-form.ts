@@ -87,6 +87,10 @@ export class GarmentFormPage {
   protected readonly notes = signal('');
   protected readonly favorite = signal(false);
   protected readonly imageUrl = signal<string | null>(null);
+  /** Cut-out of the photo (background removed), when the server could make one. */
+  protected readonly cutoutUrl = signal<string | null>(null);
+  protected readonly useCutout = signal(true);
+  protected readonly showCutout = computed(() => !!this.cutoutUrl() && this.useCutout());
 
   protected readonly loading = signal(false);
   protected readonly saving = signal(false);
@@ -163,6 +167,14 @@ export class GarmentFormPage {
       this.favorite.set(g.favorite);
       this.imageUrl.set(g.imageUrl);
       this.photoUrl.set(g.imageUrl);
+      this.useCutout.set(!!g.cutoutUrl);
+      // A cut-out may exist even if the user switched it off: check before offering it.
+      const candidate = g.cutoutUrl ?? (g.imageUrl ? `${g.imageUrl}/cutout` : null);
+      if (candidate) {
+        const probe = new Image();
+        probe.onload = () => this.cutoutUrl.set(candidate);
+        probe.src = candidate;
+      }
     } catch (e) {
       this.toast.error(errorMessage(e, t('garmentForm.notFound')));
       void this.router.navigateByUrl('/armario');
@@ -186,6 +198,8 @@ export class GarmentFormPage {
       this.photoUrl.set(url);
       const result = await this.api.uploadPhoto(blob);
       this.imageUrl.set(result.imageUrl);
+      this.cutoutUrl.set(result.cutoutUrl);
+      this.useCutout.set(true);
       this.analysis.set(result.analysis);
       this.palette.set(result.analysis.palette.map((p) => p.hex));
       this.colorHex.set(result.analysis.primary);
@@ -205,6 +219,7 @@ export class GarmentFormPage {
   removePhoto() {
     this.imageUrl.set(null);
     this.photoUrl.set(null);
+    this.cutoutUrl.set(null);
     this.analysis.set(null);
     this.skippedPhoto.set(true);
   }
@@ -274,6 +289,7 @@ export class GarmentFormPage {
       notes: this.notes().trim() || null,
       favorite: this.favorite(),
       imageUrl: this.imageUrl(),
+      useCutout: this.useCutout(),
     };
     this.saving.set(true);
     try {
@@ -288,7 +304,7 @@ export class GarmentFormPage {
         this.reset();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
-        await this.router.navigateByUrl('/armario');
+        await this.router.navigateByUrl(this.id() ? `/armario/${this.id()}` : '/armario');
       }
     } catch (e) {
       this.toast.error(errorMessage(e, t('garmentForm.saveFailed')));
@@ -300,6 +316,7 @@ export class GarmentFormPage {
   private reset() {
     this.imageUrl.set(null);
     this.photoUrl.set(null);
+    this.cutoutUrl.set(null);
     this.analysis.set(null);
     this.skippedPhoto.set(false);
     this.nameEdited.set(false);
