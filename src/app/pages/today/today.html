@@ -116,13 +116,17 @@
   } @else {
     <section class="today card">
       <div class="board-wrap">
-        <app-outfit-board [garments]="current()!.garments" [mode]="view()" />
+        @if (view() === 'model') {
+          <app-outfit-model class="model" [garments]="current()!.garments" [showSwitch]="true" />
+        } @else {
+          <app-outfit-board [garments]="current()!.garments" mode="photo" />
+        }
         <div class="toggle">
-          <button [class.on]="view() === 'photo'" (click)="view.set('photo')">
-            {{ 'common.photos' | t }}
+          <button [class.on]="view() === 'model'" (click)="view.set('model')">
+            {{ 'model.view' | t }}
           </button>
-          <button [class.on]="view() === 'art'" (click)="view.set('art')">
-            {{ 'common.art' | t }}
+          <button [class.on]="view() === 'photo'" (click)="view.set('photo')">
+            {{ 'model.pieces' | t }}
           </button>
         </div>
       </div>
@@ -192,7 +196,7 @@
               [class.on]="o === current()"
               (click)="current.set(o); worn.set(false)"
             >
-              <app-outfit-board [garments]="o.garments" [compact]="true" />
+              <app-outfit-model class="mini" [garments]="o.garments" />
               <span class="row"
                 ><span>{{
                   $index === 0 ? ('today.recommended' | t) : ('today.option' | t: { n: $index + 1 })

@@ -18,12 +18,12 @@ import { ToastService } from '../../core/toast.service';
 import { confirmAction } from '../../shared/confirm';
 import { GarmentVisual } from '../../shared/garment-visual';
 import { Icon } from '../../shared/icon';
-import { OutfitBoard } from '../../shared/outfit-board';
+import { OutfitModel } from '../../shared/outfit-model';
 import { ScoreBadge } from '../../shared/score-badge';
 
 @Component({
   selector: 'app-builder',
-  imports: [FormsModule, RouterLink, Icon, OutfitBoard, ScoreBadge, GarmentVisual, TranslatePipe],
+  imports: [FormsModule, RouterLink, Icon, OutfitModel, ScoreBadge, GarmentVisual, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './builder.html',
   styleUrl: './builder.scss',

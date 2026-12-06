@@ -62,6 +62,10 @@ export const es = {
     goLogin: 'Entra',
     loginFailed: 'No se ha podido iniciar sesión',
     registerFailed: 'No se ha podido crear la cuenta',
+    sex: 'Tus outfits en un modelo de',
+    sexWomen: 'Mujer',
+    sexMen: 'Hombre',
+    sexAny: 'Prefiero no decirlo',
   },
   builder: {
     editTitle: 'Editar outfit',
@@ -631,7 +635,7 @@ export const es = {
     mixedTitle: 'Completado con prendas de tiendas',
     mixedText:
       'Te faltan algunos tipos de prenda en tu armario: los hemos completado con sugerencias que puedes encontrar en tiendas online.',
-    whoFor: '¿Qué ropa te sugerimos?',
+    whoFor: '¿Mostramos tus outfits en un modelo de mujer o de hombre?',
     women: 'Mujer',
     men: 'Hombre',
     any: 'Sin preferencia',
@@ -640,8 +644,18 @@ export const es = {
     whereToBuy: 'Dónde encontrarla',
     seeShops: 'Ver prendas en tiendas',
     emptyCta: 'Ver outfits con ropa de tiendas',
-    preference: 'Ropa sugerida',
-    preferenceHint: 'Cuando te falten prendas, te sugerimos ropa de tiendas online de este tipo.',
+    preference: 'Tu modelo y la ropa sugerida',
+    preferenceHint:
+      'Tus outfits se muestran sobre un modelo de mujer o de hombre, y cuando te falten prendas te sugerimos ropa de ese tipo.',
+  },
+  model: {
+    figure: 'Modelo',
+    female: 'Modelo de mujer',
+    male: 'Modelo de hombre',
+    femaleShort: 'Mujer',
+    maleShort: 'Hombre',
+    view: 'En modelo',
+    pieces: 'Prendas',
   },
 };
 

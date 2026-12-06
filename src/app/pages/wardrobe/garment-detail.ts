@@ -25,14 +25,14 @@ import { ToastService } from '../../core/toast.service';
 import { confirmAction } from '../../shared/confirm';
 import { GarmentArt } from '../../shared/garment-art';
 import { Icon } from '../../shared/icon';
-import { OutfitBoard } from '../../shared/outfit-board';
+import { OutfitModel } from '../../shared/outfit-model';
 
 type View = 'cutout' | 'photo' | 'art';
 
 /** A garment's page: big product shot, details, usage and the outfits it is part of. */
 @Component({
   selector: 'app-garment-detail',
-  imports: [DatePipe, RouterLink, GarmentArt, Icon, OutfitBoard, TranslatePipe],
+  imports: [DatePipe, RouterLink, GarmentArt, Icon, OutfitModel, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './garment-detail.html',
   styleUrl: './garment-detail.scss',

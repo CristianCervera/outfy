@@ -18,7 +18,7 @@
 
   <div class="layout">
     <section class="preview card">
-      <div class="board"><app-outfit-board [garments]="selected()" /></div>
+      <div class="board"><app-outfit-model [garments]="selected()" [showSwitch]="true" /></div>
       @if (!selected().length) {
         <p class="muted center">{{ 'builder.nothingYet' | t }}</p>
       }

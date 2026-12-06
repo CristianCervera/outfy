@@ -181,7 +181,7 @@
         <div class="outfits">
           @for (o of outfits(); track o.id) {
             <a class="outfit card flat" [routerLink]="['/outfits', o.id]">
-              <app-outfit-board [garments]="o.garments" [compact]="true" />
+              <app-outfit-model [garments]="o.garments" />
               <strong>{{ o.name }}</strong>
             </a>
           }

@@ -70,10 +70,20 @@ export class AuthService {
     );
   }
 
-  async register(name: string, email: string, password: string) {
+  async register(
+    name: string,
+    email: string,
+    password: string,
+    fashionPreference?: 'women' | 'men' | 'any',
+  ) {
     this.start(
       await firstValueFrom(
-        this.http.post<Session>(`${API}/auth/register`, { name, email, password }),
+        this.http.post<Session>(`${API}/auth/register`, {
+          name,
+          email,
+          password,
+          fashionPreference,
+        }),
       ),
     );
   }

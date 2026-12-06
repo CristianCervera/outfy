@@ -420,3 +420,10 @@ input[type='checkbox'] {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+/* Outfits worn by the model sit on a soft studio backdrop everywhere. */
+app-outfit-model {
+  border-radius: 14px;
+  background:
+    radial-gradient(60% 50% at 50% 35%, rgb(255 255 255 / 0.6), transparent 70%), var(--studio);
+}

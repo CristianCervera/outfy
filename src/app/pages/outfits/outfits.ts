@@ -9,12 +9,12 @@ import { Outfit } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { confirmAction } from '../../shared/confirm';
 import { Icon } from '../../shared/icon';
-import { OutfitBoard } from '../../shared/outfit-board';
+import { OutfitModel } from '../../shared/outfit-model';
 import { ScoreBadge } from '../../shared/score-badge';
 
 @Component({
   selector: 'app-outfits',
-  imports: [DatePipe, RouterLink, Icon, OutfitBoard, ScoreBadge, TranslatePipe],
+  imports: [DatePipe, RouterLink, Icon, OutfitModel, ScoreBadge, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -67,7 +67,7 @@ import { ScoreBadge } from '../../shared/score-badge';
           @for (o of filtered(); track o.id) {
             <article class="outfit card">
               <a [routerLink]="['/outfits', o.id]" class="board"
-                ><app-outfit-board [garments]="o.garments" [compact]="true"
+                ><app-outfit-model [garments]="o.garments"
               /></a>
               <div class="body">
                 <div class="row">
@@ -148,7 +148,7 @@ import { ScoreBadge } from '../../shared/score-badge';
       display: block;
       height: 230px;
     }
-    .board app-outfit-board {
+    .board app-outfit-model {
       height: 100%;
       display: block;
     }

@@ -64,6 +64,10 @@ export const en: Dictionary = {
     goLogin: 'Sign in',
     loginFailed: 'Could not sign in',
     registerFailed: 'Could not create the account',
+    sex: 'Show my outfits on a',
+    sexWomen: "Women's model",
+    sexMen: "Men's model",
+    sexAny: "I'd rather not say",
   },
   builder: {
     editTitle: 'Edit outfit',
@@ -634,7 +638,7 @@ export const en: Dictionary = {
     mixedTitle: 'Completed with clothes from shops',
     mixedText:
       "Some kinds of garment are missing from your wardrobe: we've filled them in with suggestions you can find in online shops.",
-    whoFor: 'What clothes should we suggest?',
+    whoFor: "Should we show your outfits on a women's or men's model?",
     women: 'Women',
     men: 'Men',
     any: 'No preference',
@@ -643,7 +647,17 @@ export const en: Dictionary = {
     whereToBuy: 'Where to find it',
     seeShops: 'See garments in shops',
     emptyCta: 'See outfits with clothes from shops',
-    preference: 'Suggested clothes',
-    preferenceHint: 'When something is missing, we suggest this kind of clothes from online shops.',
+    preference: 'Your model and suggested clothes',
+    preferenceHint:
+      "Your outfits are shown on a women's or men's model, and when something is missing we suggest that kind of clothes.",
+  },
+  model: {
+    figure: 'Model',
+    female: "Women's model",
+    male: "Men's model",
+    femaleShort: 'Women',
+    maleShort: 'Men',
+    view: 'On a model',
+    pieces: 'Pieces',
   },
 };

@@ -246,3 +246,17 @@
 .cant {
   flex-basis: 100%;
 }
+
+.board-wrap app-outfit-model.model {
+  height: 460px;
+  border-radius: var(--radius);
+  padding: 14px 0 6px;
+  background:
+    radial-gradient(60% 50% at 50% 35%, rgb(255 255 255 / 0.65), transparent 70%), var(--studio);
+}
+.alt app-outfit-model.mini {
+  height: 190px;
+  border-radius: 12px;
+  padding: 8px 0 2px;
+  background: var(--studio);
+}

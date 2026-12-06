@@ -11,6 +11,7 @@ import { Suggestion, TodayResult } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { Icon } from '../../shared/icon';
 import { OutfitBoard } from '../../shared/outfit-board';
+import { OutfitModel } from '../../shared/outfit-model';
 import { ScoreBadge } from '../../shared/score-badge';
 import { InspirationNote } from '../../shared/inspiration-note';
 import { ShopLinks } from '../../shared/shop-links';
@@ -28,6 +29,7 @@ import { ShopLinks } from '../../shared/shop-links';
     TranslatePipe,
     InspirationNote,
     ShopLinks,
+    OutfitModel,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './today.html',
@@ -47,7 +49,7 @@ export class TodayPage {
   protected readonly manualTemp = signal<number | null>(null);
   protected readonly coords = signal<{ lat: number; lon: number } | null>(null);
   protected readonly locating = signal(false);
-  protected readonly view = signal<'art' | 'photo'>('photo');
+  protected readonly view = signal<'model' | 'photo'>('model');
   protected readonly current = signal<Suggestion | null>(null);
   protected readonly saving = signal(false);
   protected readonly worn = signal(false);

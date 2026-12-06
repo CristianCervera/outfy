@@ -54,6 +54,21 @@
         <small class="error-text">{{ 'auth.passwordMin' | t }}</small>
       }
     </label>
+    <div class="field">
+      <span>{{ 'auth.sex' | t }}</span>
+      <div class="chips">
+        @for (o of sexOptions; track o.value) {
+          <button
+            type="button"
+            class="chip"
+            [class.on]="form.controls.fashionPreference.value === o.value"
+            (click)="form.controls.fashionPreference.setValue(o.value)"
+          >
+            {{ o.label | t }}
+          </button>
+        }
+      </div>
+    </div>
     @if (error()) {
       <p class="error-text">{{ error() }}</p>
     }

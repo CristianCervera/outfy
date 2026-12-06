@@ -23,7 +23,13 @@ export class RegisterPage {
     name: ['', [Validators.required, Validators.minLength(2)]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]],
+    fashionPreference: ['' as '' | 'women' | 'men' | 'any'],
   });
+  protected readonly sexOptions = [
+    { value: 'women', label: 'auth.sexWomen' },
+    { value: 'men', label: 'auth.sexMen' },
+    { value: 'any', label: 'auth.sexAny' },
+  ] as const;
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
 
@@ -35,8 +41,8 @@ export class RegisterPage {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const { name, email, password } = this.form.getRawValue();
-      await this.auth.register(name, email, password);
+      const { name, email, password, fashionPreference } = this.form.getRawValue();
+      await this.auth.register(name, email, password, fashionPreference || undefined);
       await this.router.navigateByUrl('/armario/nueva');
     } catch (e) {
       this.error.set(errorMessage(e, t('auth.registerFailed')));

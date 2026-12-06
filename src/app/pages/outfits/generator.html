@@ -150,7 +150,9 @@
         <div class="results">
           @for (s of r.suggestions; track $index) {
             <article class="result card">
-              <div class="board"><app-outfit-board [garments]="s.garments" /></div>
+              <div class="board">
+                <app-outfit-model [garments]="s.garments" [showSwitch]="$index === 0" />
+              </div>
               <div class="row">
                 <h3>{{ s.name }}</h3>
                 <span class="spacer"></span>

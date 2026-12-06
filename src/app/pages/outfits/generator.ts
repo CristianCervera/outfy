@@ -20,7 +20,7 @@ import { ToastService } from '../../core/toast.service';
 import { GarmentArt } from '../../shared/garment-art';
 import { GarmentVisual } from '../../shared/garment-visual';
 import { Icon } from '../../shared/icon';
-import { OutfitBoard } from '../../shared/outfit-board';
+import { OutfitModel } from '../../shared/outfit-model';
 import { ScoreBadge } from '../../shared/score-badge';
 import { InspirationNote } from '../../shared/inspiration-note';
 import { ShopLinks } from '../../shared/shop-links';
@@ -46,7 +46,7 @@ type WeatherMode = 'auto' | 'manual' | 'none';
     FormsModule,
     RouterLink,
     Icon,
-    OutfitBoard,
+    OutfitModel,
     ScoreBadge,
     GarmentVisual,
     GarmentArt,
